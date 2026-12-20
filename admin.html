@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VDDI Curator Console</title>
+  <style>
+    :root {
+      --bg-dark: #050811;
+      --bg-card: #0f172a;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --red: #e11d48;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      padding: 1.5rem 1.25rem 4rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--red), var(--blue));
+      border-color: transparent;
+      color: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0 1rem;
+    }
+    label { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-bottom: 0.25rem; }
+    input, select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #060911;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--red), var(--blue)); color: #fff; }
+    .btn-green { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-danger { background: rgba(225,29,72,0.18); border: 1px solid rgba(225,29,72,0.45); color: #fda4af; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    .table-wrap { overflow-x: auto; }
+    th, td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 0.82rem; text-align: left; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+    .login-box {
+      max-width: 380px;
+      margin: 6rem auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .code-box {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box" id="pin-gate">
+    <h2 style="margin-bottom:0.4rem;">VDDI Curator Console</h2>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:1.1rem;">Enter curator PIN to manage datasets &amp; sponsor logos.</p>
+    <input type="password" id="pin-input" placeholder="Default PIN: 2026" style="text-align:center; margin-bottom:0.85rem;" />
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="unlockAdmin()">Unlock Console</button>
+    <p id="pin-err" style="color:#fda4af; font-size:0.78rem; margin-top:0.5rem;"></p>
+  </div>
+
+  <div class="container" id="admin-app" style="display:none;">
+    <div class="topbar">
+      <div>
+        <h2>VDDI 2026 — Curator &amp; Developer Console</h2>
+        <span style="font-size:0.8rem; color:var(--muted);">Project: <code>vddi-2026</code> • Syncs directly with public <code>index.html</code></span>
+      </div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <span class="pill" id="conn-pill">CONNECTED</span>
+        <a href="index.html" class="btn btn-ghost" style="text-decoration:none;">View Public Site →</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('teams', this)">1. Team Statistics (Men's / Women's)</button>
+      <button class="tab-btn" onclick="openTab('logos', this)">2. Brand &amp; Sponsor Logos (Marquee)</button>
+      <button class="tab-btn" onclick="openTab('schema', this)">3. Raw JSON Schema</button>
+    </div>
+
+    <!-- TAB 1: TEAMS -->
+    <div class="panel active" id="tab-teams">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+          <h3>Add / Update Team</h3>
+          <div style="display:flex; gap:0.4rem;">
+            <select id="t-division" onchange="renderAdminTeams()" style="width:auto;">
+              <option value="men">Men's VNL 2026 (vddi_teams)</option>
+              <option value="women">Women's VNL 2026 (vddi_teams_women)</option>
+            </select>
+          </div>
+        </div>
+        <form onsubmit="saveTeam(event)">
+          <div class="form-grid">
+            <div><label>Country Name</label><input id="f-name" required placeholder="e.g. Poland" /></div>
+            <div><label>Flag Emoji</label><input id="f-flag" value="🏐" /></div>
+            <div><label>VS1 Scoring</label><input id="f-scoring" type="number" required /></div>
+            <div><label>VS2 Attacking</label><input id="f-attacking" type="number" required /></div>
+            <div><label>VS3 Blocking</label><input id="f-blocking" type="number" required /></div>
+            <div><label>VS4 Serving</label><input id="f-serving" type="number" required /></div>
+            <div><label>VS5 Digging</label><input id="f-digging" type="number" required /></div>
+            <div><label>VS6 Live Views (Optional)</label><input id="f-vs6" type="number" placeholder="Leave blank if pending" /></div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Team to Firestore</button>
+            <button type="button" class="btn btn-green" onclick="seedDefaultMen()">Seed All 18 Men's Teams</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3 style="margin-bottom:0.75rem;" id="admin-table-title">Men's Teams</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>VS1</th>
+              <th>VS2</th>
+              <th>VS3</th>
+              <th>VS4</th>
+              <th>VS5</th>
+              <th>VS6 Live</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-teams-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: BRAND & LOGOS -->
+    <div class="panel" id="tab-logos">
+      <div class="card">
+        <h3>Main Brand Identity</h3>
+        <div class="form-grid">
+          <div><label>Site Title</label><input id="b-name" value="VDDI 2026" /></div>
+          <div><label>Navbar Logo File / URL</label><input id="b-logo" value="vddi-logo.png" placeholder="e.g. vddi-logo.png" /></div>
+        </div>
+        <button class="btn btn-green" onclick="saveBranding()">Save Brand Identity</button>
+      </div>
+
+      <div class="card">
+        <h3>Add / Edit Competition or Sponsor Logo</h3>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:0.5rem;">Upload the image file to your GitHub repo root (e.g. <code>avc-logo.png</code>) or paste a direct image URL.</p>
+        <form onsubmit="addLogo(event)">
+          <div class="form-grid">
+            <div><label>Logo Name</label><input id="l-name" required placeholder="e.g. AVC / Sponsor" /></div>
+            <div><label>Filename or URL</label><input id="l-src" required placeholder="e.g. avc-logo.png" /></div>
+            <div>
+              <label>Placement</label>
+              <select id="l-place">
+                <option value="both">Header &amp; Footer Marquee</option>
+                <option value="header">Header Only</option>
+                <option value="footer">Footer Marquee Only</option>
+              </select>
+            </div>
+            <div>
+              <label>Invert to White?</label>
+              <select id="l-invert">
+                <option value="false">No (Original Colors)</option>
+                <option value="true">Yes (Make White)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add Logo</button>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3 style="margin-bottom:0.75rem;">Active Logos</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Preview</th>
+              <th>Name</th>
+              <th>File / URL</th>
+              <th>Placement</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-logos-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: SCHEMA -->
+    <div class="panel" id="tab-schema">
+      <div class="card">
+        <h3>Current Firestore JSON Snapshot</h3>
+        <div class="code-box" id="schema-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_unPNMJXukX4ciEhHw7fbyJtaqhcqjMg",
+      authDomain: "vddi-2026.firebaseapp.com",
+      projectId: "vddi-2026",
+      storageBucket: "vddi-2026.firebasestorage.app",
+      messagingSenderId: "472112292148",
+      appId: "1:472112292148:web:fd73e67a9ab5962c8b0561",
+      measurementId: "G-0KGL0DZRXW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const DEFAULT_MEN = [
+      { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467, vs6: null },
+      { name: "Slovenia", flag: "🇸🇮", scoring: 1005, attacking: 785, blocking: 139, serving: 81, digging: 456, vs6: null },
+      { name: "Japan", flag: "🇯🇵", scoring: 1052, attacking: 891, blocking: 98, serving: 63, digging: 547, vs6: null },
+      { name: "United States", flag: "🇺🇸", scoring: 966, attacking: 750, blocking: 129, serving: 87, digging: 457, vs6: null },
+      { name: "Italy", flag: "🇮🇹", scoring: 822, attacking: 641, blocking: 110, serving: 71, digging: 384, vs6: null },
+      { name: "France", flag: "🇫🇷", scoring: 815, attacking: 628, blocking: 118, serving: 69, digging: 392, vs6: null },
+      { name: "Brazil", flag: "🇧🇷", scoring: 804, attacking: 630, blocking: 112, serving: 62, digging: 376, vs6: null },
+      { name: "Canada", flag: "🇨🇦", scoring: 798, attacking: 621, blocking: 109, serving: 68, digging: 365, vs6: null },
+      { name: "Argentina", flag: "🇦🇷", scoring: 780, attacking: 608, blocking: 106, serving: 66, digging: 398, vs6: null },
+      { name: "Germany", flag: "🇩🇪", scoring: 762, attacking: 590, blocking: 104, serving: 68, digging: 342, vs6: null },
+      { name: "Cuba", flag: "🇨🇺", scoring: 758, attacking: 584, blocking: 111, serving: 63, digging: 320, vs6: null },
+      { name: "Serbia", flag: "🇷🇸", scoring: 745, attacking: 572, blocking: 108, serving: 65, digging: 334, vs6: null },
+      { name: "Netherlands", flag: "🇳🇱", scoring: 731, attacking: 569, blocking: 96, serving: 66, digging: 318, vs6: null },
+      { name: "Türkiye", flag: "🇹🇷", scoring: 720, attacking: 554, blocking: 102, serving: 64, digging: 312, vs6: null },
+      { name: "Iran", flag: "🇮🇷", scoring: 705, attacking: 548, blocking: 95, serving: 62, digging: 306, vs6: null },
+      { name: "Bulgaria", flag: "🇧🇬", scoring: 694, attacking: 536, blocking: 98, serving: 60, digging: 298, vs6: null },
+      { name: "Ukraine", flag: "🇺🇦", scoring: 682, attacking: 525, blocking: 96, serving: 61, digging: 294, vs6: null },
+      { name: "China", flag: "🇨🇳", scoring: 668, attacking: 518, blocking: 92, serving: 58, digging: 288, vs6: null }
+    ];
+
+    const DEFAULT_BRANDING = {
+      brandName: "VDDI 2026",
+      brandLogo: "vddi-logo.png",
+      logos: [
+        { name: "FIVB", src: "fivb-logo.svg", placement: "both", invert: true },
+        { name: "VNL", src: "vnl-logo.png", placement: "both", invert: false },
+        { name: "Volleyball World", src: "logo-volleyball-world-white.svg", placement: "both", invert: false }
+      ]
+    };
+
+    window.data = {
+      men: JSON.parse(localStorage.getItem("vddi_teams_men") || "null") || [...DEFAULT_MEN],
+      women: JSON.parse(localStorage.getItem("vddi_teams_women") || "null") || []
+    };
+    window.branding = JSON.parse(localStorage.getItem("vddi_branding") || "null") || DEFAULT_BRANDING;
+
+    onSnapshot(collection(db, "vddi_teams"), (snap) => {
+      if (!snap.empty) {
+        window.data.men = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_men", JSON.stringify(window.data.men));
+      }
+      window.renderAdminTeams();
+    });
+    onSnapshot(collection(db, "vddi_teams_women"), (snap) => {
+      if (!snap.empty) {
+        window.data.women = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_women", JSON.stringify(window.data.women));
+      }
+      window.renderAdminTeams();
+    });
+    onSnapshot(doc(db, "vddi_config", "branding"), (snap) => {
+      if (snap.exists()) {
+        window.branding = snap.data();
+        localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      }
+      window.renderAdminLogos();
+    });
+
+    window.saveTeam = async function(e) {
+      e.preventDefault();
+      const div = document.getElementById("t-division").value;
+      const colName = div === "women" ? "vddi_teams_women" : "vddi_teams";
+      const vs6Raw = document.getElementById("f-vs6").value.trim();
+      const item = {
+        name: document.getElementById("f-name").value.trim(),
+        flag: document.getElementById("f-flag").value.trim() || "🏐",
+        scoring: +document.getElementById("f-scoring").value,
+        attacking: +document.getElementById("f-attacking").value,
+        blocking: +document.getElementById("f-blocking").value,
+        serving: +document.getElementById("f-serving").value,
+        digging: +document.getElementById("f-digging").value,
+        vs6: vs6Raw === "" ? null : +vs6Raw
+      };
+      const id = item.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      const list = window.data[div];
+      const idx = list.findIndex(t => t.name.toLowerCase() === item.name.toLowerCase());
+      if (idx >= 0) list[idx] = item; else list.push(item);
+      localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(list));
+      e.target.reset();
+      window.renderAdminTeams();
+      try { await setDoc(doc(db, colName, id), item); } catch (err) {}
+    };
+
+    window.deleteTeam = async function(name) {
+      if (!confirm(`Delete ${name}?`)) return;
+      const div = document.getElementById("t-division").value;
+      const colName = div === "women" ? "vddi_teams_women" : "vddi_teams";
+      window.data[div] = window.data[div].filter(t => t.name !== name);
+      localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(window.data[div]));
+      window.renderAdminTeams();
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      try { await deleteDoc(doc(db, colName, id)); } catch (err) {}
+    };
+
+    window.seedDefaultMen = async function() {
+      window.data.men = [...DEFAULT_MEN];
+      localStorage.setItem("vddi_teams_men", JSON.stringify(DEFAULT_MEN));
+      window.renderAdminTeams();
+      for (const t of DEFAULT_MEN) {
+        const id = t.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+        try { await setDoc(doc(db, "vddi_teams", id), t); } catch (e) {}
+      }
+      alert("All 18 Men's teams seeded to Firestore!");
+    };
+
+    window.saveBranding = async function() {
+      window.branding.brandName = document.getElementById("b-name").value.trim() || "VDDI 2026";
+      window.branding.brandLogo = document.getElementById("b-logo").value.trim() || "vddi-logo.png";
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (e) {}
+      alert("Brand identity saved!");
+    };
+
+    window.addLogo = async function(e) {
+      e.preventDefault();
+      window.branding.logos = window.branding.logos || [];
+      window.branding.logos.push({
+        name: document.getElementById("l-name").value.trim(),
+        src: document.getElementById("l-src").value.trim(),
+        placement: document.getElementById("l-place").value,
+        invert: document.getElementById("l-invert").value === "true"
+      });
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      e.target.reset();
+      window.renderAdminLogos();
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
+    };
+
+    window.deleteLogo = async function(idx) {
+      window.branding.logos.splice(idx, 1);
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      window.renderAdminLogos();
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
+    };
+  </script>
+
+  <script>
+    function unlockAdmin() {
+      const val = document.getElementById("pin-input").value.trim();
+      if (val === "2026") {
+        document.getElementById("pin-gate").style.display = "none";
+        document.getElementById("admin-app").style.display = "block";
+        window.renderAdminTeams();
+        window.renderAdminLogos();
+      } else {
+        document.getElementById("pin-err").textContent = "Invalid PIN (default: 2026)";
+      }
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      if (id === "schema") {
+        document.getElementById("schema-box").textContent = JSON.stringify({ data: window.data, branding: window.branding }, null, 2);
+      }
+    }
+
+    window.editTeam = function(name) {
+      const div = document.getElementById("t-division").value;
+      const t = (window.data[div] || []).find(x => x.name === name);
+      if (!t) return;
+      document.getElementById("f-name").value = t.name;
+      document.getElementById("f-flag").value = t.flag || "🏐";
+      document.getElementById("f-scoring").value = t.scoring;
+      document.getElementById("f-attacking").value = t.attacking;
+      document.getElementById("f-blocking").value = t.blocking;
+      document.getElementById("f-serving").value = t.serving;
+      document.getElementById("f-digging").value = t.digging;
+      document.getElementById("f-vs6").value = t.vs6 ?? "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.renderAdminTeams = function() {
+      const div = document.getElementById("t-division").value;
+      const list = window.data[div] || [];
+      document.getElementById("admin-table-title").textContent = div === "women"
+        ? `Women's Teams (${list.length})`
+        : `Men's Teams (${list.length})`;
+      document.getElementById("admin-teams-body").innerHTML = list.length ? list.map(t => `
+        <tr>
+          <td><strong>${t.flag} ${t.name}</strong></td>
+          <td>${t.scoring}</td>
+          <td>${t.attacking}</td>
+          <td>${t.blocking}</td>
+          <td>${t.serving}</td>
+          <td>${t.digging}</td>
+          <td>${t.vs6 ?? '<span style="color:#fcd34d;">Pending</span>'}</td>
+          <td>
+            <button class="btn btn-ghost" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="editTeam('${t.name.replace(/'/g, "\\'")}')">Edit</button>
+            <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteTeam('${t.name.replace(/'/g, "\\'")}')">Del</button>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No teams yet in this division. Add one above!</td></tr>`;
+    };
+
+    window.renderAdminLogos = function() {
+      const cfg = window.branding || { brandName: "VDDI 2026", brandLogo: "vddi-logo.png", logos: [] };
+      document.getElementById("b-name").value = cfg.brandName || "VDDI 2026";
+      document.getElementById("b-logo").value = cfg.brandLogo || "vddi-logo.png";
+      document.getElementById("admin-logos-body").innerHTML = (cfg.logos || []).map((l, i) => `
+        <tr>
+          <td><img src="${l.src}" style="height:24px; ${l.invert ? 'filter:brightness(0) invert(1);' : ''}" onerror="this.style.opacity=0.2" /></td>
+          <td><strong>${l.name}</strong></td>
+          <td><code>${l.src}</code></td>
+          <td>${l.placement}</td>
+          <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteLogo(${i})">Remove</button></td>
+        </tr>
+      `).join("");
+    };
+  </script>
+</body>
+</html>
