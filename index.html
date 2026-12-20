@@ -4,18 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VDDI 2026 — Volleyball Dominance & Digital Impact Index</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-dark: #060911;
-      --bg-card: #0e1424;
-      --bg-card-hover: #151e36;
+      --bg-dark: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #10182b;
+      --bg-card-hover: #17223b;
       --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.35);
       --text: #f8fafc;
       --muted: #94a3b8;
       --vnl-red: #e11d48;
       --vnl-blue: #2563eb;
-      --vbtv-green: #10b981;
-      --gold: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -24,107 +28,164 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.2), transparent 40%);
+        radial-gradient(circle at 10% 0%, rgba(225, 29, 72, 0.14), transparent 34%),
+        radial-gradient(circle at 90% 8%, rgba(37, 99, 235, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 45%);
       background-attachment: fixed;
     }
 
-    /* Navbar */
+    /* Top Command Navigation */
     nav {
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(6, 9, 17, 0.9);
-      backdrop-filter: blur(12px);
+      background: rgba(5, 8, 17, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1.25rem;
     }
     .nav-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
       flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      font-weight: 800;
-      font-size: 1.1rem;
+      gap: 0.6rem;
+      font-weight: 900;
+      font-size: 1.08rem;
       letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+    .brand-logo {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
     }
     .brand-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--vnl-red), var(--vnl-blue));
-      box-shadow: 0 0 10px var(--vnl-red);
-    }
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-    }
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10b981;
-      animation: pulse 1.6s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
+      box-shadow: 0 0 12px var(--vnl-red);
     }
 
-    .nav-actions {
+    .nav-tabs {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.35rem;
       flex-wrap: wrap;
     }
-    .mode-switch {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.18rem;
-    }
-    .mode-btn {
-      border: none;
+    .nav-tab {
+      border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      padding: 0.32rem 0.7rem;
+      padding: 0.42rem 0.85rem;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
-    .mode-btn.active {
-      background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue));
+    .nav-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .nav-tab.active {
       color: #fff;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.9), rgba(37, 99, 235, 0.9));
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
     }
 
+    /* Page Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    .page-view { display: none; animation: fadeIn 0.28s ease; }
+    .page-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero (Overview) */
+    .hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      padding: 3.5rem 1.5rem 2.75rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      background:
+        linear-gradient(180deg, rgba(5, 8, 17, 0.62) 0%, rgba(5, 8, 17, 0.94) 100%),
+        linear-gradient(120deg, rgba(225, 29, 72, 0.32), rgba(37, 99, 235, 0.32)),
+        url('photo-1.png') center/cover no-repeat;
+    }
+    .hero-logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.4rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+    .hero-logos img {
+      height: 30px;
+      width: auto;
+      opacity: 0.95;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    }
+    .hero-logos img.invert-white {
+      filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 4.5vw, 2.9rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      max-width: 880px;
+      margin: 0 auto 0.7rem;
+      line-height: 1.15;
+    }
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 1.45rem;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
     .btn {
       border: none;
       cursor: pointer;
-      padding: 0.46rem 0.85rem;
+      padding: 0.5rem 1rem;
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.8rem;
+      font-weight: 700;
+      font-size: 0.82rem;
       transition: all 0.2s ease;
       text-decoration: none;
       display: inline-flex;
@@ -133,236 +194,183 @@
     }
     .btn-primary { background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue)); color: #fff; }
     .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
     .btn-ghost { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid var(--border); }
     .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
-    .btn-danger { background: rgba(225, 29, 72, 0.15); color: #fda4af; border: 1px solid rgba(225, 29, 72, 0.4); }
 
-    /* Hero */
-    header {
-      position: relative;
-      padding: 4rem 1.25rem 3.25rem;
-      text-align: center;
-      background:
-        linear-gradient(180deg, rgba(6, 9, 17, 0.65) 0%, rgba(6, 9, 17, 0.96) 100%),
-        linear-gradient(120deg, rgba(225, 29, 72, 0.35), rgba(37, 99, 235, 0.35)),
-        url('photo-1.png') center/cover no-repeat;
-      border-bottom: 1px solid var(--border);
+    /* Grids & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.4rem;
     }
-    .hero-logos {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 1.4rem;
-      margin-bottom: 1.25rem;
-      flex-wrap: wrap;
+    .kpi-card {
+      background: linear-gradient(145deg, rgba(16, 24, 43, 0.95), rgba(11, 17, 32, 0.95));
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
     }
-    .hero-logos img {
-      height: 32px;
-      width: auto;
-      opacity: 0.95;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));
-    }
-    .hero-logos img.fivb-mark {
-      filter: brightness(0) invert(1) drop-shadow(0 2px 6px rgba(0,0,0,0.6));
-    }
-    .hero-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #e2e8f0;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+    .kpi-card.red { border-left-color: var(--vnl-red); }
+    .kpi-card.green { border-left-color: var(--emerald); }
+    .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-label {
+      font-size: 0.72rem;
       text-transform: uppercase;
-      padding: 0.3rem 0.85rem;
-      border-radius: 999px;
-      margin-bottom: 0.9rem;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
     }
-    header h1 {
-      font-size: clamp(1.85rem, 5vw, 3.05rem);
+    .kpi-val {
+      font-size: 1.55rem;
       font-weight: 900;
-      letter-spacing: -0.03em;
-      max-width: 900px;
-      margin: 0 auto 0.75rem;
-      line-height: 1.15;
+      margin: 0.15rem 0;
+      color: #fff;
     }
-    header p {
-      max-width: 720px;
-      margin: 0 auto 1.6rem;
-      color: #cbd5e1;
-      font-size: 0.98rem;
-    }
+    .kpi-sub { font-size: 0.75rem; color: #cbd5e1; }
 
-    main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.1rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
     }
-    section { margin-bottom: 2.5rem; }
+    .card h3 { font-size: 1rem; margin-bottom: 0.35rem; color: #fff; }
+    .card p { font-size: 0.86rem; color: #cbd5e1; }
+
     .sec-title {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
     .sec-title::before {
       content: "";
-      width: 5px;
-      height: 19px;
+      width: 4px;
+      height: 18px;
       border-radius: 99px;
-      background: linear-gradient(180deg, var(--vnl-red), var(--vnl-blue));
+      background: linear-gradient(180deg, var(--vnl-red), var(--cyan));
     }
     .sec-sub {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.15rem;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
     }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
-    }
-    .card h3 { font-size: 1rem; margin-bottom: 0.4rem; color: #fff; }
-    .card p { font-size: 0.88rem; color: #cbd5e1; }
-
-    /* Competition Hierarchy */
-    .comp-groups { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; }
-    .comp-tab {
-      background: var(--bg-card);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      padding: 0.48rem 0.95rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .comp-tab.active {
-      background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue));
-      color: #fff;
-      border-color: transparent;
-    }
-    .sub-events { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.95rem; }
-    .sub-btn {
-      background: rgba(255, 255, 255, 0.05);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      padding: 0.36rem 0.78rem;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .sub-btn.active {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.6);
-      color: #6ee7b7;
-    }
-
-    /* Scale & Preset Toolbar */
-    .toolbar-row {
+    /* Controls Toolbar */
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 1rem;
-      background: rgba(255, 255, 255, 0.03);
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.65rem 0.9rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.1rem;
     }
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      align-items: center;
-    }
+    .pill-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
     .pill-label {
-      font-size: 0.74rem;
-      color: var(--muted);
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-right: 0.25rem;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 0.2rem;
     }
-    .scale-btn, .preset-btn {
+    .chip-btn {
+      border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
       color: #cbd5e1;
-      border: 1px solid var(--border);
-      padding: 0.34rem 0.72rem;
-      border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
+      padding: 0.34rem 0.75rem;
+      border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .scale-btn.active {
+    .chip-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .chip-btn.active {
       background: rgba(16, 185, 129, 0.2);
       border-color: rgba(16, 185, 129, 0.65);
       color: #6ee7b7;
     }
-    .preset-btn:hover, .preset-btn.active {
-      background: linear-gradient(90deg, rgba(225, 29, 72, 0.28), rgba(37, 99, 235, 0.28));
-      border-color: rgba(225, 29, 72, 0.55);
+    .chip-btn.gender.active {
+      background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue));
+      border-color: transparent;
       color: #fff;
+    }
+    .chip-btn.preset.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #7dd3fc;
+    }
+
+    /* Sliders */
+    .slider-item { margin-bottom: 0.68rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.2rem; }
+    input[type="range"] { width: 100%; accent-color: var(--vnl-red); cursor: pointer; }
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Status Badge */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .status-pill.live {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
     }
 
     /* Bar Chart */
     .bar-row {
       display: grid;
-      grid-template-columns: 145px 1fr 68px;
-      gap: 0.7rem;
+      grid-template-columns: 140px 1fr 64px;
+      gap: 0.65rem;
       align-items: center;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.58rem;
     }
-    .bar-label { font-weight: 700; font-size: 0.84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-track { height: 18px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--vnl-blue), var(--vnl-red)); transition: width 0.45s ease; }
-    .bar-fill.top { background: linear-gradient(90deg, var(--vbtv-green), #34d399); }
-    .bar-val { text-align: right; font-weight: 800; font-size: 0.84rem; color: #e2e8f0; }
+    .bar-label { font-weight: 700; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 16px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--vnl-blue), var(--vnl-red)); transition: width 0.4s ease; }
+    .bar-fill.top { background: linear-gradient(90deg, var(--emerald), #34d399); }
+    .bar-val { text-align: right; font-weight: 800; font-size: 0.82rem; color: #e2e8f0; }
 
     /* Table */
     .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; min-width: 780px; }
-    th, td { padding: 0.72rem 0.75rem; text-align: center; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { padding: 0.7rem 0.72rem; text-align: center; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
     th {
       background: rgba(255, 255, 255, 0.04);
       color: #e2e8f0;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     th:nth-child(2), td:nth-child(2) { text-align: left; }
     tbody tr:hover { background: var(--bg-card-hover); }
-    .score-highlight { font-weight: 800; color: #6ee7b7; font-size: 0.92rem; }
-    .raw-sub { display: block; font-size: 0.7rem; color: var(--muted); }
+    .score-highlight { font-weight: 800; color: #6ee7b7; font-size: 0.9rem; }
+    .pending-cell { color: var(--amber); font-weight: 700; font-size: 0.74rem; }
 
-    /* Sliders */
-    .slider-item { margin-bottom: 0.7rem; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 600; margin-bottom: 0.22rem; }
-    input[type="range"] { width: 100%; accent-color: var(--vnl-red); cursor: pointer; }
-
-    /* Admin visibility */
-    .admin-only { display: none; }
-    body.mode-admin .admin-only { display: inline-flex; }
-    body.mode-admin .admin-block { display: block; }
-    body.mode-admin td.admin-cell, body.mode-admin th.admin-cell { display: table-cell; }
-    .admin-block { display: none; }
-    td.admin-cell, th.admin-cell { display: none; }
-
-    /* Photo Gallery */
+    /* Photo Highlights */
     .photo-card {
       position: relative;
-      height: 195px;
+      height: 190px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -377,151 +385,189 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 25%, rgba(6, 9, 17, 0.92) 100%);
+      background: linear-gradient(180deg, transparent 22%, rgba(5, 8, 17, 0.92) 100%);
     }
     .photo-meta { position: relative; z-index: 2; }
-    .photo-meta h4 { font-size: 0.95rem; color: #fff; }
-    .photo-meta span { font-size: 0.78rem; color: #cbd5e1; }
+    .photo-meta h4 { font-size: 0.92rem; color: #fff; }
+    .photo-meta span { font-size: 0.76rem; color: #cbd5e1; }
 
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      z-index: 100;
+    /* Radar Comparison */
+    .team-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+    .team-chk {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--bg-card);
+      gap: 0.35rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 1.5rem;
-    }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 600; }
-    .field input {
-      width: 100%;
-      padding: 0.5rem 0.65rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #060911;
-      color: #fff;
-      font-size: 0.86rem;
-    }
-    .code-box {
-      background: #060911;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      font-family: "Courier New", monospace;
       font-size: 0.76rem;
-      color: #a7f3d0;
-      overflow-x: auto;
-      white-space: pre;
-      margin-top: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
     }
+    .team-chk.checked {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #fff;
+    }
+    .radar-wrap {
+      position: relative;
+      height: 390px;
+      width: 100%;
+    }
+
+    /* Footer Marquee Sponsors */
+    .marquee-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.7);
+      padding: 0.95rem 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      width: max-content;
+      animation: scrollMarquee 24s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .marquee-item:hover { opacity: 1; }
+    .marquee-item img {
+      height: 26px;
+      width: auto;
+      object-fit: contain;
+    }
+    .marquee-item img.invert-white { filter: brightness(0) invert(1); }
 
     footer {
-      border-top: 1px solid var(--border);
-      background: rgba(6, 9, 17, 0.96);
-      padding: 2rem 1.25rem;
-      font-size: 0.84rem;
+      background: rgba(5, 8, 17, 0.98);
+      padding: 1.75rem 1.25rem 2.2rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
     .footer-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1.25rem;
     }
-    footer h4 { color: #fff; margin-bottom: 0.35rem; }
+    footer h4 { color: #fff; margin-bottom: 0.3rem; font-size: 0.9rem; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1.25rem;
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      background: rgba(16, 24, 43, 0.45);
+    }
+    .empty-state h3 { margin-bottom: 0.4rem; color: #fff; }
+    .empty-state p { color: var(--muted); font-size: 0.88rem; max-width: 560px; margin: 0 auto; }
+
+    /* Sub-events pills */
+    .sub-events { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
   </style>
 </head>
-<body class="mode-fan">
+<body>
 
   <nav>
     <div class="nav-inner">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>VDDI 2026</span>
-        <span class="live-pill" id="sync-status"><span class="live-dot"></span> FIREBASE LIVE</span>
+      <div class="brand" onclick="switchPage('overview')">
+        <img id="nav-brand-logo" src="vddi-logo.png" class="brand-logo" alt="VDDI" onerror="this.style.display='none'; document.getElementById('nav-brand-dot').style.display='inline-block';" />
+        <span class="brand-dot" id="nav-brand-dot" style="display:none;"></span>
+        <span id="nav-brand-text">VDDI 2026</span>
       </div>
-      <div class="nav-actions">
-        <div class="mode-switch" title="Switch View Mode">
-          <button class="mode-btn active" id="btn-mode-fan" onclick="setMode('fan')">Fan View</button>
-          <button class="mode-btn" id="btn-mode-admin" onclick="setMode('admin')">Admin / Curator</button>
-        </div>
-        <button class="btn btn-primary admin-only" onclick="openModal('curatorModal')">+ Edit Stats</button>
-        <button class="btn btn-green admin-only" onclick="openModal('devModal')">Firebase &amp; API</button>
+      <div class="nav-tabs" id="main-nav-tabs">
+        <button class="nav-tab active" data-page="overview" onclick="switchPage('overview')">Overview</button>
+        <button class="nav-tab" data-page="annual" onclick="switchPage('annual')">Annual (VNL)</button>
+        <button class="nav-tab" data-page="compare" onclick="switchPage('compare')">Team Radar</button>
+        <button class="nav-tab" data-page="biennial" onclick="switchPage('biennial')">Biennial</button>
+        <button class="nav-tab" data-page="quad" onclick="switchPage('quad')">Quadrennial</button>
+        <button class="nav-tab" data-page="age" onclick="switchPage('age')">Age Group</button>
+        <button class="nav-tab" data-page="zonal" onclick="switchPage('zonal')">Zonal</button>
       </div>
     </div>
   </nav>
 
-  <header>
-    <div class="hero-logos">
-      <img src="fivb-logo.svg" class="fivb-mark" alt="FIVB" onerror="this.style.display='none'" />
-      <img src="vnl-logo.png" alt="VNL" onerror="this.style.display='none'" />
-      <img src="logo-volleyball-world-white.svg" alt="Volleyball World" onerror="this.style.display='none'" />
-    </div>
-    <div class="hero-badge">Global Volleyball Analytics</div>
-    <h1>Volleyball Dominance &amp; Digital Impact Index (VDDI)</h1>
-    <p>A holistic, normalized ranking framework evaluating international volleyball teams across scoring, attacking, blocking, serving, and floor defense.</p>
-    <div style="display:flex; gap:0.65rem; justify-content:center; flex-wrap:wrap;">
-      <a href="#ranking" class="btn btn-primary">Explore Standings</a>
-      <a href="#competitions" class="btn btn-ghost">FIVB Competitions</a>
-    </div>
-  </header>
-
   <main>
-    <!-- About -->
-    <section id="about">
-      <h2 class="sec-title">About VDDI</h2>
-      <p class="sec-sub">Transforming separated match statistics into a single, balanced dominance index with dynamic scaling.</p>
+    <!-- PAGE 1: OVERVIEW -->
+    <div class="page-view active" id="page-overview">
+      <div class="hero">
+        <div class="hero-logos" id="hero-logos-container"></div>
+        <div class="hero-badge">Global Volleyball Analytics</div>
+        <h1>Volleyball Dominance &amp; Digital Impact Index (VDDI)</h1>
+        <p>A holistic, normalized ranking framework evaluating international volleyball teams across scoring, attacking, blocking, serving, floor defense, and live streaming impact.</p>
+        <div style="display:flex; gap:0.65rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="switchPage('annual')">Explore VNL 2026 Dashboard</button>
+          <button class="btn btn-ghost" onclick="switchPage('compare')">Compare Teams (Radar)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 Men's VDDI Leader</div>
+          <div class="kpi-val" id="ov-leader-name">🇵🇱 Poland</div>
+          <div class="kpi-sub" id="ov-leader-score">94.16 Index (VS1–VS5)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Dataset</div>
+          <div class="kpi-val" id="ov-team-count">18 Teams</div>
+          <div class="kpi-sub">VNL 2026 Men's Division</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">VS6 Live Streaming Impact</div>
+          <div class="kpi-val">Pending</div>
+          <div class="kpi-sub">Official 2026 VBTV/FIVB release</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">2025 Benchmark Reach</div>
+          <div class="kpi-val">1.72B</div>
+          <div class="kpi-sub">Cumulative live viewership (80 territories)</div>
+        </div>
+      </div>
+
+      <h2 class="sec-title">About VDDI Framework</h2>
+      <p class="sec-sub">Six composite pillars designed for balanced, transparent evaluation across FIVB competitions.</p>
       <div class="grid-3">
         <div class="card">
-          <h3>Background</h3>
-          <p>Traditional standings only reflect win-loss outcomes. Teams with strong defensive or serving balance can be overlooked when evaluated purely by single-match knockout results.</p>
+          <h3>Technical Pillars (VS1–VS5)</h3>
+          <p><strong>Scoring Power, Attacking Dominance, Net Defense (Blocking), Service Pressure (Aces),</strong> and <strong>Floor Defense (Digging)</strong> normalized via highest-ratio scaling.</p>
         </div>
         <div class="card">
-          <h3>Objective</h3>
-          <p>To construct an adaptive composite index combining five core technical pillars using highest-ratio normalization and customizable indicator weights.</p>
+          <h3>Digital Impact (VS6)</h3>
+          <p>Focused strictly on <strong>Live Streaming Views</strong> (frozen post-match data) rather than fluctuating replays or highlights. <span class="status-pill">Pending Official Release</span></p>
         </div>
         <div class="card">
-          <h3>Benefits &amp; Vision</h3>
-          <p>Built for analysts, federations, and fans—designed to scale across all FIVB international and zonal competitions.</p>
+          <h3>Men's &amp; Women's Divisions</h3>
+          <p>Competitions are cleanly separated between <strong>Men's</strong> and <strong>Women's</strong> standings to ensure fair, apple-to-apple statistical comparison.</p>
         </div>
       </div>
-    </section>
 
-    <!-- FIVB Competition Ecosystem (2-level hierarchy) -->
-    <section id="competitions">
-      <h2 class="sec-title">FIVB Competition Ecosystem</h2>
-      <p class="sec-sub">Select a competition cycle, then pick a specific event to inspect its analytics status.</p>
-      <div class="comp-groups" id="comp-cycles">
-        <button class="comp-tab active" onclick="selectCycle('annual', this)">Annual Events</button>
-        <button class="comp-tab" onclick="selectCycle('biennial', this)">Biennial Events</button>
-        <button class="comp-tab" onclick="selectCycle('quad', this)">Quadrennial Events</button>
-        <button class="comp-tab" onclick="selectCycle('age', this)">Age Group</button>
-        <button class="comp-tab" onclick="selectCycle('zonal', this)">Zonal &amp; Continental</button>
-      </div>
-      <div class="sub-events" id="sub-events"></div>
-      <div class="card" id="comp-detail"></div>
-    </section>
-
-    <!-- Action Highlights -->
-    <section>
       <h2 class="sec-title">Match Action Highlights</h2>
-      <p class="sec-sub">Featured moments illustrating the core technical pillars of VDDI.</p>
+      <p class="sec-sub">Key technical moments representing the pillars of VDDI.</p>
       <div class="grid-3">
         <div class="photo-card" style="background-image:url('photo-2.png');">
           <div class="photo-meta">
@@ -542,131 +588,166 @@
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Simulator, Scale & Presets -->
-    <section id="simulator">
-      <h2 class="sec-title">Live Weighting &amp; Scale Simulator</h2>
-      <p class="sec-sub">Choose a score scale, apply quick weighting presets, or drag sliders to recalculate all 18 teams in real time.</p>
-
-      <div class="toolbar-row">
+    <!-- PAGE 2: ANNUAL (VNL 2026 DASHBOARD) -->
+    <div class="page-view" id="page-annual">
+      <div class="toolbar">
+        <div class="pill-group">
+          <span class="pill-label">Division:</span>
+          <button class="chip-btn gender active" data-gender="men" onclick="setGender('men')">Men's</button>
+          <button class="chip-btn gender" data-gender="women" onclick="setGender('women')">Women's</button>
+        </div>
         <div class="pill-group">
           <span class="pill-label">Score Scale:</span>
-          <button class="scale-btn active" data-scale="100" onclick="setScale('100', this)">0–100 Index</button>
-          <button class="scale-btn" data-scale="10" onclick="setScale('10', this)">0–10 Scale</button>
-          <button class="scale-btn" data-scale="1" onclick="setScale('1', this)">0–1 Ratio</button>
-          <button class="scale-btn" data-scale="raw" onclick="setScale('raw', this)">Raw Totals</button>
+          <button class="chip-btn scale active" data-scale="100" onclick="setScale('100', this)">0–100</button>
+          <button class="chip-btn scale" data-scale="10" onclick="setScale('10', this)">0–10</button>
+          <button class="chip-btn scale" data-scale="1" onclick="setScale('1', this)">0–1 Ratio</button>
+          <button class="chip-btn scale" data-scale="raw" onclick="setScale('raw', this)">Raw Totals</button>
         </div>
         <div class="pill-group">
-          <span class="pill-label">Quick Presets:</span>
-          <button class="preset-btn active" onclick="applyPreset(25,20,20,15,20,this)">Balanced</button>
-          <button class="preset-btn" onclick="applyPreset(35,35,10,10,10,this)">Offense-Heavy</button>
-          <button class="preset-btn" onclick="applyPreset(10,10,35,10,35,this)">Defense-Heavy</button>
-          <button class="preset-btn" onclick="applyPreset(15,15,15,40,15,this)">Serve Pressure</button>
+          <span class="pill-label">Presets:</span>
+          <button class="chip-btn preset active" onclick="applyPreset(25,20,20,15,20,0,this)">Balanced</button>
+          <button class="chip-btn preset" onclick="applyPreset(35,35,10,10,10,0,this)">Offense</button>
+          <button class="chip-btn preset" onclick="applyPreset(10,10,35,10,35,0,this)">Defense</button>
+          <button class="chip-btn preset" onclick="applyPreset(15,15,15,40,15,0,this)">Serve</button>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="slider-item">
-            <div class="slider-head"><span>VS1: Scoring Power</span><span id="w-vs1-lbl">25%</span></div>
-            <input type="range" id="w-vs1" min="0" max="50" value="25" oninput="clearPreset(); recalc()" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-head"><span>VS2: Attacking Dominance</span><span id="w-vs2-lbl">20%</span></div>
-            <input type="range" id="w-vs2" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-head"><span>VS3: Net Defense (Blocking)</span><span id="w-vs3-lbl">20%</span></div>
-            <input type="range" id="w-vs3" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-head"><span>VS4: Service Pressure (Aces)</span><span id="w-vs4-lbl">15%</span></div>
-            <input type="range" id="w-vs4" min="0" max="50" value="15" oninput="clearPreset(); recalc()" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-head"><span>VS5: Floor Defense (Digging)</span><span id="w-vs5-lbl">20%</span></div>
-            <input type="range" id="w-vs5" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
-            <span id="weight-sum" style="font-size:0.84rem; color:#6ee7b7; font-weight:700;">Total Weight: 100%</span>
-            <button class="btn btn-ghost" onclick="resetWeights()">Reset Default</button>
-          </div>
-        </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
-            <h3>Top Teams Dynamic Chart</h3>
-            <span id="chart-scale-badge" style="font-size:0.72rem; color:#6ee7b7; font-weight:700; background:rgba(16,185,129,0.12); padding:0.2rem 0.55rem; border-radius:999px; border:1px solid rgba(16,185,129,0.35);">0–100 Index</span>
-          </div>
-          <div id="chart-container"></div>
-        </div>
-      </div>
-    </section>
+      <div id="annual-content-active">
+        <div class="kpi-grid" id="annual-kpis"></div>
 
-    <!-- Leaderboard (All 18 Countries) -->
-    <section id="ranking">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
-        <h2 class="sec-title" style="margin-bottom:0;">VNL 2026 Men's VDDI Standings (All 18 Teams)</h2>
-        <button class="btn btn-primary admin-only" onclick="openModal('curatorModal')">+ Add / Edit Team</button>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:0.75rem;">Live Indicator Weights</h3>
+            <div class="slider-item">
+              <div class="slider-head"><span>VS1: Scoring Power</span><span id="w-vs1-lbl">25%</span></div>
+              <input type="range" id="w-vs1" min="0" max="50" value="25" oninput="clearPreset(); recalc()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head"><span>VS2: Attacking Dominance</span><span id="w-vs2-lbl">20%</span></div>
+              <input type="range" id="w-vs2" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head"><span>VS3: Net Defense (Blocking)</span><span id="w-vs3-lbl">20%</span></div>
+              <input type="range" id="w-vs3" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head"><span>VS4: Service Pressure (Aces)</span><span id="w-vs4-lbl">15%</span></div>
+              <input type="range" id="w-vs4" min="0" max="50" value="15" oninput="clearPreset(); recalc()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head"><span>VS5: Floor Defense (Digging)</span><span id="w-vs5-lbl">20%</span></div>
+              <input type="range" id="w-vs5" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-head">
+                <span>VS6: Live Streaming Impact <span class="status-pill" id="vs6-badge">Pending Official Release</span></span>
+                <span id="w-vs6-lbl">0%</span>
+              </div>
+              <input type="range" id="w-vs6" min="0" max="50" value="0" disabled oninput="clearPreset(); recalc()" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.65rem;">
+              <span id="weight-sum" style="font-size:0.8rem; color:#6ee7b7; font-weight:700;">Total Weight: 100%</span>
+              <button class="btn btn-ghost" style="padding:0.35rem 0.7rem; font-size:0.75rem;" onclick="resetWeights()">Reset Default</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3>Top Teams Ranking Chart</h3>
+              <span id="chart-scale-badge" class="status-pill live">0–100 Index</span>
+            </div>
+            <div id="chart-container"></div>
+          </div>
+        </div>
+
+        <h2 class="sec-title" id="standings-title">VNL 2026 Men's VDDI Standings</h2>
+        <p class="sec-sub" id="standings-sub">Full normalized rankings across VS1–VS5. VS6 (Live Streaming Impact) is currently pending official 2026 release.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Country</th>
+                <th>VS1 Scoring</th>
+                <th>VS2 Attacking</th>
+                <th>VS3 Blocking</th>
+                <th>VS4 Serving</th>
+                <th>VS5 Digging</th>
+                <th>VS6 Live Stream</th>
+                <th id="final-col-head">Final VDDI</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
       </div>
-      <p class="sec-sub" id="table-mode-note">Fan View • Active Scale: <strong>0–100 Index</strong>. Switch to <strong>Admin / Curator</strong> mode above to view raw numbers &amp; edit data.</p>
+
+      <div id="annual-content-women-empty" class="empty-state" style="display:none;">
+        <h3>Women's VNL 2026 Dataset — Pending Data</h3>
+        <p>The Women's division is separated from the Men's standings. Once official match statistics are imported, the complete dashboard, rankings, and radar comparisons will appear here automatically.</p>
+        <p style="margin-top:0.75rem; font-size:0.8rem; color:#7dd3fc;">2026 Snapshot Note: Women's VNL attendance recorded <strong>428,221</strong> across 116 matches.</p>
+      </div>
+    </div>
+
+    <!-- PAGE 3: TEAM RADAR COMPARISON -->
+    <div class="page-view" id="page-compare">
+      <h2 class="sec-title">Head-to-Head Team Radar Comparison</h2>
+      <p class="sec-sub">Select 2, 3, 4 teams, or all teams to compare their statistical shape across VDDI pillars.</p>
+
+      <div class="toolbar">
+        <div class="pill-group">
+          <span class="pill-label">Division:</span>
+          <button class="chip-btn gender active" data-gender="men" onclick="setGender('men')">Men's</button>
+          <button class="chip-btn gender" data-gender="women" onclick="setGender('women')">Women's</button>
+        </div>
+        <div class="pill-group">
+          <span class="pill-label">Quick Select:</span>
+          <button class="chip-btn" onclick="selectTopN(2)">Top 2</button>
+          <button class="chip-btn" onclick="selectTopN(3)">Top 3</button>
+          <button class="chip-btn" onclick="selectTopN(4)">Top 4</button>
+          <button class="chip-btn" onclick="selectAllTeams()">All Teams</button>
+          <button class="chip-btn" onclick="clearSelectedTeams()">Clear</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.1rem;">
+        <div class="team-selector" id="radar-team-selector"></div>
+        <div class="radar-wrap">
+          <canvas id="radarCanvas"></canvas>
+        </div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
               <th>Country</th>
               <th>VS1 Scoring</th>
               <th>VS2 Attacking</th>
               <th>VS3 Blocking</th>
               <th>VS4 Serving</th>
               <th>VS5 Digging</th>
-              <th id="final-col-head">Final VDDI</th>
-              <th class="admin-cell">Action</th>
+              <th>VS6 Live</th>
+              <th>VDDI Score</th>
             </tr>
           </thead>
-          <tbody id="table-body"></tbody>
+          <tbody id="compare-table-body"></tbody>
         </table>
       </div>
-    </section>
+    </div>
+
+    <!-- OTHER FIVB COMPETITION PAGES -->
+    <div class="page-view" id="page-biennial"></div>
+    <div class="page-view" id="page-quad"></div>
+    <div class="page-view" id="page-age"></div>
+    <div class="page-view" id="page-zonal"></div>
   </main>
 
-  <!-- Curator Modal -->
-  <div class="modal-backdrop" id="curatorModal">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>Admin / Curator — Edit Team Statistics</h3>
-        <button class="btn btn-ghost" onclick="closeModal('curatorModal')">✕</button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.5rem;">Saved directly to <strong>Firebase Firestore (<code>vddi-2026</code>)</strong> with local fallback.</p>
-      <form onsubmit="saveTeam(event)">
-        <div class="form-grid">
-          <div class="field"><label>Country Name</label><input id="f-name" required placeholder="e.g. Poland" /></div>
-          <div class="field"><label>Flag Emoji</label><input id="f-flag" value="🏐" /></div>
-          <div class="field"><label>Scoring (Pts)</label><input id="f-scoring" type="number" required /></div>
-          <div class="field"><label>Attacking</label><input id="f-attacking" type="number" required /></div>
-          <div class="field"><label>Blocking</label><input id="f-blocking" type="number" required /></div>
-          <div class="field"><label>Serving (Aces)</label><input id="f-serving" type="number" required /></div>
-          <div class="field"><label>Digging</label><input id="f-digging" type="number" required /></div>
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
-          <button type="submit" class="btn btn-primary">Save Live Update</button>
-          <button type="button" class="btn btn-ghost" onclick="resetDefaultTeams()">Seed / Reset All 18 Teams</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Developer Modal -->
-  <div class="modal-backdrop" id="devModal">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>Firebase &amp; API Schema</h3>
-        <button class="btn btn-ghost" onclick="closeModal('devModal')">✕</button>
-      </div>
-      <p style="font-size:0.84rem; color:#6ee7b7; margin-bottom:0.5rem;">Connected Project: <strong>vddi-2026</strong> • Collection: <code>vddi_teams</code></p>
-      <div class="code-box" id="json-preview"></div>
-    </div>
+  <!-- Running Sponsorship & Competition Logo Marquee -->
+  <div class="marquee-section" id="marquee-wrapper">
+    <div class="marquee-track" id="marquee-track"></div>
   </div>
 
   <footer>
@@ -674,6 +755,10 @@
       <div>
         <h4>Data Sources</h4>
         <p>Volleyball World — VNL 2026 Team Statistics (volleyballworld.com)<br />FIVB Competitions Directory (fivb.com)</p>
+      </div>
+      <div>
+        <h4>Methodology Note</h4>
+        <p>VS1–VS5 use highest-ratio normalization. VS6 (Live Streaming Impact) is strictly limited to live broadcast viewership and is currently marked as <em>Pending Official Release</em> for 2026.</p>
       </div>
       <div>
         <h4>Project Information</h4>
@@ -684,8 +769,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB_unPNMJXukX4ciEhHw7fbyJtaqhcqjMg",
@@ -698,221 +782,216 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try { getAnalytics(app); } catch (e) {}
     const db = getFirestore(app);
-    const teamsCol = collection(db, "vddi_teams");
 
-    const DEFAULT_TEAMS = [
-      { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467 },
-      { name: "Slovenia", flag: "🇸🇮", scoring: 1005, attacking: 785, blocking: 139, serving: 81, digging: 456 },
-      { name: "Japan", flag: "🇯🇵", scoring: 1052, attacking: 891, blocking: 98, serving: 63, digging: 547 },
-      { name: "United States", flag: "🇺🇸", scoring: 966, attacking: 750, blocking: 129, serving: 87, digging: 457 },
-      { name: "Italy", flag: "🇮🇹", scoring: 822, attacking: 641, blocking: 110, serving: 71, digging: 384 },
-      { name: "France", flag: "🇫🇷", scoring: 815, attacking: 628, blocking: 118, serving: 69, digging: 392 },
-      { name: "Brazil", flag: "🇧🇷", scoring: 804, attacking: 630, blocking: 112, serving: 62, digging: 376 },
-      { name: "Canada", flag: "🇨🇦", scoring: 798, attacking: 621, blocking: 109, serving: 68, digging: 365 },
-      { name: "Argentina", flag: "🇦🇷", scoring: 780, attacking: 608, blocking: 106, serving: 66, digging: 398 },
-      { name: "Germany", flag: "🇩🇪", scoring: 762, attacking: 590, blocking: 104, serving: 68, digging: 342 },
-      { name: "Cuba", flag: "🇨🇺", scoring: 758, attacking: 584, blocking: 111, serving: 63, digging: 320 },
-      { name: "Serbia", flag: "🇷🇸", scoring: 745, attacking: 572, blocking: 108, serving: 65, digging: 334 },
-      { name: "Netherlands", flag: "🇳🇱", scoring: 731, attacking: 569, blocking: 96, serving: 66, digging: 318 },
-      { name: "Türkiye", flag: "🇹🇷", scoring: 720, attacking: 554, blocking: 102, serving: 64, digging: 312 },
-      { name: "Iran", flag: "🇮🇷", scoring: 705, attacking: 548, blocking: 95, serving: 62, digging: 306 },
-      { name: "Bulgaria", flag: "🇧🇬", scoring: 694, attacking: 536, blocking: 98, serving: 60, digging: 298 },
-      { name: "Ukraine", flag: "🇺🇦", scoring: 682, attacking: 525, blocking: 96, serving: 61, digging: 294 },
-      { name: "China", flag: "🇨🇳", scoring: 668, attacking: 518, blocking: 92, serving: 58, digging: 288 }
-    ];
-
-    window.rawTeams = JSON.parse(localStorage.getItem("vddi_teams_all18") || "null") || [...DEFAULT_TEAMS];
-    const syncEl = document.getElementById("sync-status");
-
-    onSnapshot(teamsCol, (snapshot) => {
-      if (snapshot.empty) {
-        syncEl.innerHTML = '<span class="live-dot"></span> FIREBASE LIVE (18 LOCAL)';
-      } else {
-        window.rawTeams = snapshot.docs.map(d => d.data());
-        localStorage.setItem("vddi_teams_all18", JSON.stringify(window.rawTeams));
-        syncEl.innerHTML = '<span class="live-dot"></span> FIREBASE LIVE';
+    // Real-time Men's teams listener
+    onSnapshot(collection(db, "vddi_teams"), (snap) => {
+      if (!snap.empty) {
+        window.datasets.men = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_men", JSON.stringify(window.datasets.men));
+        window.renderAll();
       }
-      window.recalc();
-    }, () => {
-      syncEl.innerHTML = '<span class="live-dot"></span> LOCAL FALLBACK';
-      window.recalc();
-    });
+    }, () => {});
 
-    window.saveTeam = async function(e) {
-      e.preventDefault();
-      const newTeam = {
-        name: document.getElementById("f-name").value.trim(),
-        flag: document.getElementById("f-flag").value.trim() || "🏐",
-        scoring: +document.getElementById("f-scoring").value,
-        attacking: +document.getElementById("f-attacking").value,
-        blocking: +document.getElementById("f-blocking").value,
-        serving: +document.getElementById("f-serving").value,
-        digging: +document.getElementById("f-digging").value
-      };
-      const docId = newTeam.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      const idx = window.rawTeams.findIndex(t => t.name.toLowerCase() === newTeam.name.toLowerCase());
-      if (idx >= 0) window.rawTeams[idx] = newTeam;
-      else window.rawTeams.push(newTeam);
-      localStorage.setItem("vddi_teams_all18", JSON.stringify(window.rawTeams));
-      window.recalc();
-      e.target.reset();
-      window.closeModal("curatorModal");
-      try { await setDoc(doc(db, "vddi_teams", docId), newTeam); } catch (err) {}
-    };
-
-    window.deleteTeam = async function(name) {
-      if (!confirm(`Remove ${name} from standings?`)) return;
-      window.rawTeams = window.rawTeams.filter(t => t.name !== name);
-      localStorage.setItem("vddi_teams_all18", JSON.stringify(window.rawTeams));
-      window.recalc();
-      const docId = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      try { await deleteDoc(doc(db, "vddi_teams", docId)); } catch (err) {}
-    };
-
-    window.resetDefaultTeams = async function() {
-      window.rawTeams = [...DEFAULT_TEAMS];
-      localStorage.setItem("vddi_teams_all18", JSON.stringify(window.rawTeams));
-      window.recalc();
-      window.closeModal("curatorModal");
-      for (const t of DEFAULT_TEAMS) {
-        const docId = t.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-        try { await setDoc(doc(db, "vddi_teams", docId), t); } catch (e) {}
+    // Real-time Women's teams listener
+    onSnapshot(collection(db, "vddi_teams_women"), (snap) => {
+      if (!snap.empty) {
+        window.datasets.women = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_women", JSON.stringify(window.datasets.women));
+        window.renderAll();
       }
-    };
+    }, () => {});
+
+    // Real-time Logos & Brand config listener
+    onSnapshot(doc(db, "vddi_config", "branding"), (snap) => {
+      if (snap.exists()) {
+        window.brandingConfig = snap.data();
+        localStorage.setItem("vddi_branding", JSON.stringify(window.brandingConfig));
+        window.renderBranding();
+      }
+    }, () => {});
   </script>
 
   <script>
-    const compData = {
-      annual: [
-        { name: "Volleyball Nations League (VNL)", status: "LIVE", desc: "Active 2026 Men's dataset (18 teams normalized across VS1–VS5)." },
-        { name: "Volleyball Challenger Cup", status: "ROADMAP", desc: "Annual qualification tournament feeding into VNL." },
-        { name: "Men's Club World Championship", status: "ROADMAP", desc: "Global club championship bringing together continental winners." },
-        { name: "Women's Club World Championship", status: "ROADMAP", desc: "Premier annual women's club tournament." }
-      ],
-      biennial: [
-        { name: "Men's World Cup / World Championship", status: "ROADMAP", desc: "Biennial senior national team championship (2025, 2027)." },
-        { name: "Women's World Cup / World Championship", status: "ROADMAP", desc: "Biennial senior women's national team championship." }
-      ],
-      quad: [
-        { name: "Olympic Games (Men's & Women's)", status: "ROADMAP", desc: "Quadrennial flagship tournament (Paris 2024, LA 2028)." }
-      ],
-      age: [
-        { name: "U21 World Championship", status: "ROADMAP", desc: "Men's & Women's U21 global youth competitions." },
-        { name: "U19 World Championship", status: "ROADMAP", desc: "Boys' & Girls' U19 global youth competitions." },
-        { name: "U17 World Championship", status: "ROADMAP", desc: "Boys' & Girls' U17 global youth competitions." }
-      ],
-      zonal: [
-        { name: "AVC (Asia)", status: "ROADMAP", desc: "Asian Volleyball Confederation tournaments." },
-        { name: "CEV (Europe)", status: "ROADMAP", desc: "European Volleyball Confederation championships." },
-        { name: "CAVB (Africa)", status: "ROADMAP", desc: "Confédération Africaine de Volleyball events." },
-        { name: "CSV (South America)", status: "ROADMAP", desc: "South American Volleyball Confederation events." },
-        { name: "NORCECA", status: "ROADMAP", desc: "North, Central America and Caribbean Volleyball Confederation." },
-        { name: "SAVA (Regional)", status: "ROADMAP", desc: "Southeast Asian Volleyball Association regional events." }
+    const DEFAULT_MEN = [
+      { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467, vs6: null },
+      { name: "Slovenia", flag: "🇸🇮", scoring: 1005, attacking: 785, blocking: 139, serving: 81, digging: 456, vs6: null },
+      { name: "Japan", flag: "🇯🇵", scoring: 1052, attacking: 891, blocking: 98, serving: 63, digging: 547, vs6: null },
+      { name: "United States", flag: "🇺🇸", scoring: 966, attacking: 750, blocking: 129, serving: 87, digging: 457, vs6: null },
+      { name: "Italy", flag: "🇮🇹", scoring: 822, attacking: 641, blocking: 110, serving: 71, digging: 384, vs6: null },
+      { name: "France", flag: "🇫🇷", scoring: 815, attacking: 628, blocking: 118, serving: 69, digging: 392, vs6: null },
+      { name: "Brazil", flag: "🇧🇷", scoring: 804, attacking: 630, blocking: 112, serving: 62, digging: 376, vs6: null },
+      { name: "Canada", flag: "🇨🇦", scoring: 798, attacking: 621, blocking: 109, serving: 68, digging: 365, vs6: null },
+      { name: "Argentina", flag: "🇦🇷", scoring: 780, attacking: 608, blocking: 106, serving: 66, digging: 398, vs6: null },
+      { name: "Germany", flag: "🇩🇪", scoring: 762, attacking: 590, blocking: 104, serving: 68, digging: 342, vs6: null },
+      { name: "Cuba", flag: "🇨🇺", scoring: 758, attacking: 584, blocking: 111, serving: 63, digging: 320, vs6: null },
+      { name: "Serbia", flag: "🇷🇸", scoring: 745, attacking: 572, blocking: 108, serving: 65, digging: 334, vs6: null },
+      { name: "Netherlands", flag: "🇳🇱", scoring: 731, attacking: 569, blocking: 96, serving: 66, digging: 318, vs6: null },
+      { name: "Türkiye", flag: "🇹🇷", scoring: 720, attacking: 554, blocking: 102, serving: 64, digging: 312, vs6: null },
+      { name: "Iran", flag: "🇮🇷", scoring: 705, attacking: 548, blocking: 95, serving: 62, digging: 306, vs6: null },
+      { name: "Bulgaria", flag: "🇧🇬", scoring: 694, attacking: 536, blocking: 98, serving: 60, digging: 298, vs6: null },
+      { name: "Ukraine", flag: "🇺🇦", scoring: 682, attacking: 525, blocking: 96, serving: 61, digging: 294, vs6: null },
+      { name: "China", flag: "🇨🇳", scoring: 668, attacking: 518, blocking: 92, serving: 58, digging: 288, vs6: null }
+    ];
+
+    const DEFAULT_BRANDING = {
+      brandName: "VDDI 2026",
+      brandLogo: "vddi-logo.png",
+      logos: [
+        { name: "FIVB", src: "fivb-logo.svg", placement: "both", invert: true },
+        { name: "VNL", src: "vnl-logo.png", placement: "both", invert: false },
+        { name: "Volleyball World", src: "logo-volleyball-world-white.svg", placement: "both", invert: false }
       ]
     };
 
-    let currentMode = "fan";
-    let currentScale = "100";
+    window.datasets = {
+      men: JSON.parse(localStorage.getItem("vddi_teams_men") || "null") || [...DEFAULT_MEN],
+      women: JSON.parse(localStorage.getItem("vddi_teams_women") || "null") || []
+    };
+    window.brandingConfig = JSON.parse(localStorage.getItem("vddi_branding") || "null") || DEFAULT_BRANDING;
 
-    const scaleLabels = {
-      "100": "0–100 Index",
-      "10": "0–10 Scale",
-      "1": "0–1 Ratio",
-      "raw": "Raw Totals"
+    const compPages = {
+      biennial: {
+        title: "Biennial Events",
+        sub: "World Championships and senior national team tournaments held every two years.",
+        events: [
+          { name: "Men's World Championship", status: "Pending Data", desc: "Biennial senior men's national team championship (2025, 2027)." },
+          { name: "Women's World Championship", status: "Pending Data", desc: "Biennial senior women's national team championship." }
+        ]
+      },
+      quad: {
+        title: "Quadrennial Events",
+        sub: "Flagship global tournaments held every four years.",
+        events: [
+          { name: "Olympic Games (Men's & Women's)", status: "Pending Data", desc: "Premier quadrennial indoor volleyball tournament (Paris 2024, LA 2028)." }
+        ]
+      },
+      age: {
+        title: "Age Group Championships",
+        sub: "Global youth and development championships.",
+        events: [
+          { name: "U21 World Championship", status: "Pending Data", desc: "Men's & Women's U21 global competitions." },
+          { name: "U19 World Championship", status: "Pending Data", desc: "Boys' & Girls' U19 global competitions." },
+          { name: "U17 World Championship", status: "Pending Data", desc: "Boys' & Girls' U17 global competitions." }
+        ]
+      },
+      zonal: {
+        title: "Zonal & Continental Events",
+        sub: "Regional confederation tournaments under FIVB governance.",
+        events: [
+          { name: "AVC (Asia)", status: "Pending Data", desc: "Asian Volleyball Confederation tournaments." },
+          { name: "CEV (Europe)", status: "Pending Data", desc: "European Volleyball Confederation championships." },
+          { name: "CAVB (Africa)", status: "Pending Data", desc: "Confédération Africaine de Volleyball events." },
+          { name: "CSV (South America)", status: "Pending Data", desc: "South American Volleyball Confederation events." },
+          { name: "NORCECA", status: "Pending Data", desc: "North, Central America and Caribbean Volleyball Confederation." },
+          { name: "SAVA (Regional)", status: "Pending Data", desc: "Southeast Asian Volleyball Association regional competitions." }
+        ]
+      }
     };
 
-    function setScale(scale, btn) {
-      currentScale = scale;
-      document.querySelectorAll(".scale-btn").forEach(b => b.classList.remove("active"));
+    const COLORS = ["#10b981", "#e11d48", "#38bdf8", "#f59e0b", "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16"];
+    let currentGender = "men";
+    let currentScale = "100";
+    let selectedRadarTeams = ["Poland", "Slovenia", "Japan"];
+    let radarChartInstance = null;
+
+    function renderCompPages() {
+      Object.entries(compPages).forEach(([key, info]) => {
+        const el = document.getElementById("page-" + key);
+        el.innerHTML = `
+          <h2 class="sec-title">${info.title}</h2>
+          <p class="sec-sub">${info.sub}</p>
+          <div class="grid-3">
+            ${info.events.map(ev => `
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
+                  <h3 style="margin:0;">${ev.name}</h3>
+                  <span class="status-pill">${ev.status}</span>
+                </div>
+                <p>${ev.desc}</p>
+              </div>
+            `).join("")}
+          </div>
+          <div class="empty-state" style="margin-top:1.25rem;">
+            <h3>Dataset Ready for Integration</h3>
+            <p>Men's and Women's VDDI standings for <strong>${info.title}</strong> will populate here once official tournament match datasets are added.</p>
+          </div>
+        `;
+      });
+    }
+
+    window.renderBranding = function() {
+      const cfg = window.brandingConfig || DEFAULT_BRANDING;
+      document.getElementById("nav-brand-text").textContent = cfg.brandName || "VDDI 2026";
+      const navLogo = document.getElementById("nav-brand-logo");
+      navLogo.src = cfg.brandLogo || "vddi-logo.png";
+
+      const logos = cfg.logos || [];
+      const heroLogos = logos.filter(l => l.placement === "header" || l.placement === "both");
+      const footerLogos = logos.filter(l => l.placement === "footer" || l.placement === "both");
+
+      document.getElementById("hero-logos-container").innerHTML = heroLogos.map(l => `
+        <img src="${l.src}" alt="${l.name}" class="${l.invert ? 'invert-white' : ''}" onerror="this.style.display='none'" />
+      `).join("");
+
+      const marqueeEl = document.getElementById("marquee-track");
+      if (!footerLogos.length) {
+        document.getElementById("marquee-wrapper").style.display = "none";
+      } else {
+        document.getElementById("marquee-wrapper").style.display = "block";
+        const itemsHtml = footerLogos.map(l => `
+          <div class="marquee-item">
+            <img src="${l.src}" alt="${l.name}" class="${l.invert ? 'invert-white' : ''}" onerror="this.style.display='none'" />
+            <span>${l.name}</span>
+          </div>
+        `).join("");
+        marqueeEl.innerHTML = itemsHtml + itemsHtml + itemsHtml + itemsHtml;
+      }
+    };
+
+    function switchPage(pageId) {
+      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + pageId).classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (pageId === "compare") renderRadarSection();
+    }
+
+    function setGender(g) {
+      currentGender = g;
+      document.querySelectorAll(".chip-btn.gender").forEach(b => b.classList.toggle("active", b.dataset.gender === g));
+      document.getElementById("standings-title").textContent = g === "men"
+        ? "VNL 2026 Men's VDDI Standings"
+        : "VNL 2026 Women's VDDI Standings";
+      window.renderAll();
+    }
+
+    function setScale(s, btn) {
+      currentScale = s;
+      document.querySelectorAll(".chip-btn.scale").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("chart-scale-badge").textContent = scaleLabels[scale];
-      document.getElementById("final-col-head").textContent = scale === "raw" ? "Total Points" : "Final VDDI";
-      updateModeNote();
+      const labels = { "100": "0–100 Index", "10": "0–10 Scale", "1": "0–1 Ratio", "raw": "Raw Totals" };
+      document.getElementById("chart-scale-badge").textContent = labels[s];
+      document.getElementById("final-col-head").textContent = s === "raw" ? "Total Points" : "Final VDDI";
       recalc();
     }
 
-    function applyPreset(w1, w2, w3, w4, w5, btn) {
-      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    function applyPreset(w1, w2, w3, w4, w5, w6, btn) {
+      document.querySelectorAll(".chip-btn.preset").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       document.getElementById("w-vs1").value = w1;
       document.getElementById("w-vs2").value = w2;
       document.getElementById("w-vs3").value = w3;
       document.getElementById("w-vs4").value = w4;
       document.getElementById("w-vs5").value = w5;
+      document.getElementById("w-vs6").value = w6;
       recalc();
     }
-
     function clearPreset() {
-      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".chip-btn.preset").forEach(b => b.classList.remove("active"));
     }
-
-    function updateModeNote() {
-      const label = scaleLabels[currentScale];
-      document.getElementById("table-mode-note").innerHTML = currentMode === "admin"
-        ? `<strong>Admin / Curator View</strong> • Active Scale: <strong>${label}</strong> — showing raw match totals alongside normalized scores, with Edit/Delete controls.`
-        : `Fan View • Active Scale: <strong>${label}</strong>. Switch to <strong>Admin / Curator</strong> mode above to view raw numbers &amp; edit data.`;
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.body.className = "mode-" + mode;
-      document.getElementById("btn-mode-fan").classList.toggle("active", mode === "fan");
-      document.getElementById("btn-mode-admin").classList.toggle("active", mode === "admin");
-      updateModeNote();
-      recalc();
-    }
-
-    function selectCycle(key, btn) {
-      document.querySelectorAll(".comp-tab").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const events = compData[key];
-      const subEl = document.getElementById("sub-events");
-      subEl.innerHTML = events.map((ev, i) => `
-        <button class="sub-btn ${i === 0 ? 'active' : ''}" onclick="selectEvent('${key}', ${i}, this)">${ev.name}</button>
-      `).join("");
-      showEventDetail(events[0]);
-    }
-
-    function selectEvent(key, idx, btn) {
-      document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      showEventDetail(compData[key][idx]);
-    }
-
-    function showEventDetail(ev) {
-      const badgeColor = ev.status === "LIVE" ? "#6ee7b7" : "#fbbf24";
-      document.getElementById("comp-detail").innerHTML = `
-        <h3 style="color:${badgeColor};">${ev.name} <span style="font-size:0.72rem; opacity:0.85;">[${ev.status}]</span></h3>
-        <p>${ev.desc}</p>
-      `;
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-      if (id === "devModal") {
-        document.getElementById("json-preview").textContent = JSON.stringify(window.rawTeams || [], null, 2);
-      }
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    function editTeam(name) {
-      const t = (window.rawTeams || []).find(x => x.name === name);
-      if (!t) return;
-      document.getElementById("f-name").value = t.name;
-      document.getElementById("f-flag").value = t.flag || "🏐";
-      document.getElementById("f-scoring").value = t.scoring;
-      document.getElementById("f-attacking").value = t.attacking;
-      document.getElementById("f-blocking").value = t.blocking;
-      document.getElementById("f-serving").value = t.serving;
-      document.getElementById("f-digging").value = t.digging;
-      openModal("curatorModal");
-    }
-
     function resetWeights() {
-      const balBtn = document.querySelector(".preset-btn");
-      applyPreset(25, 20, 20, 15, 20, balBtn);
+      applyPreset(25, 20, 20, 15, 20, 0, document.querySelector(".chip-btn.preset"));
     }
 
     function formatScaled(norm100, rawVal) {
@@ -922,84 +1001,256 @@
       return norm100.toFixed(2);
     }
 
-    function recalc() {
-      const list = window.rawTeams || [];
-      if (!list.length) return;
+    function computeScored(list) {
+      if (!list.length) return [];
+      const hasVS6 = list.some(t => t.vs6 !== null && t.vs6 !== undefined && t.vs6 !== "");
+      const vs6Slider = document.getElementById("w-vs6");
+      const vs6Badge = document.getElementById("vs6-badge");
+      if (hasVS6) {
+        vs6Slider.disabled = false;
+        vs6Badge.textContent = "Live Data Active";
+        vs6Badge.classList.add("live");
+      } else {
+        vs6Slider.disabled = true;
+        vs6Slider.value = 0;
+        vs6Badge.textContent = "Pending Official Release";
+        vs6Badge.classList.remove("live");
+      }
+
       const maxVals = {
-        scoring: Math.max(...list.map(t => t.scoring)) || 1,
-        attacking: Math.max(...list.map(t => t.attacking)) || 1,
-        blocking: Math.max(...list.map(t => t.blocking)) || 1,
-        serving: Math.max(...list.map(t => t.serving)) || 1,
-        digging: Math.max(...list.map(t => t.digging)) || 1
+        scoring: Math.max(...list.map(t => +t.scoring || 0)) || 1,
+        attacking: Math.max(...list.map(t => +t.attacking || 0)) || 1,
+        blocking: Math.max(...list.map(t => +t.blocking || 0)) || 1,
+        serving: Math.max(...list.map(t => +t.serving || 0)) || 1,
+        digging: Math.max(...list.map(t => +t.digging || 0)) || 1,
+        vs6: hasVS6 ? (Math.max(...list.map(t => +t.vs6 || 0)) || 1) : 1
       };
+
       const w1 = +document.getElementById("w-vs1").value;
       const w2 = +document.getElementById("w-vs2").value;
       const w3 = +document.getElementById("w-vs3").value;
       const w4 = +document.getElementById("w-vs4").value;
       const w5 = +document.getElementById("w-vs5").value;
-      const sum = w1 + w2 + w3 + w4 + w5 || 1;
+      const w6 = hasVS6 ? +document.getElementById("w-vs6").value : 0;
+      const sum = w1 + w2 + w3 + w4 + w5 + w6 || 1;
 
       document.getElementById("w-vs1-lbl").textContent = w1 + "%";
       document.getElementById("w-vs2-lbl").textContent = w2 + "%";
       document.getElementById("w-vs3-lbl").textContent = w3 + "%";
       document.getElementById("w-vs4-lbl").textContent = w4 + "%";
       document.getElementById("w-vs5-lbl").textContent = w5 + "%";
-      document.getElementById("weight-sum").textContent = `Total Weight: ${w1 + w2 + w3 + w4 + w5}%`;
+      document.getElementById("w-vs6-lbl").textContent = w6 + "%";
+      document.getElementById("weight-sum").textContent = `Total Weight: ${w1+w2+w3+w4+w5+w6}%`;
 
-      const scored = list.map(t => {
-        const vs1 = (t.scoring / maxVals.scoring) * 100;
-        const vs2 = (t.attacking / maxVals.attacking) * 100;
-        const vs3 = (t.blocking / maxVals.blocking) * 100;
-        const vs4 = (t.serving / maxVals.serving) * 100;
-        const vs5 = (t.digging / maxVals.digging) * 100;
-        const final = (vs1*w1 + vs2*w2 + vs3*w3 + vs4*w4 + vs5*w5) / sum;
-        const rawTotal = t.scoring + t.attacking + t.blocking + t.serving + t.digging;
-        return { ...t, vs1, vs2, vs3, vs4, vs5, final, rawTotal };
+      return list.map(t => {
+        const vs1 = ((+t.scoring || 0) / maxVals.scoring) * 100;
+        const vs2 = ((+t.attacking || 0) / maxVals.attacking) * 100;
+        const vs3 = ((+t.blocking || 0) / maxVals.blocking) * 100;
+        const vs4 = ((+t.serving || 0) / maxVals.serving) * 100;
+        const vs5 = ((+t.digging || 0) / maxVals.digging) * 100;
+        const vs6Norm = (t.vs6 !== null && t.vs6 !== undefined && t.vs6 !== "") ? ((+t.vs6 || 0) / maxVals.vs6) * 100 : null;
+        const final = (vs1*w1 + vs2*w2 + vs3*w3 + vs4*w4 + vs5*w5 + (vs6Norm || 0)*w6) / sum;
+        const rawTotal = (+t.scoring||0) + (+t.attacking||0) + (+t.blocking||0) + (+t.serving||0) + (+t.digging||0);
+        return { ...t, vs1, vs2, vs3, vs4, vs5, vs6Norm, final, rawTotal };
       }).sort((a, b) => currentScale === "raw" ? b.rawTotal - a.rawTotal : b.final - a.final);
+    }
+
+    function recalc() {
+      const list = window.datasets[currentGender] || [];
+      const activeEl = document.getElementById("annual-content-active");
+      const emptyEl = document.getElementById("annual-content-women-empty");
+
+      if (!list.length) {
+        activeEl.style.display = "none";
+        emptyEl.style.display = "block";
+        return;
+      }
+      activeEl.style.display = "block";
+      emptyEl.style.display = "none";
+
+      const scored = computeScored(list);
+      const leader = scored[0];
+      const avgVddi = scored.reduce((a, b) => a + b.final, 0) / scored.length;
+      const topScorer = [...scored].sort((a, b) => b.scoring - a.scoring)[0];
+      const topBlocker = [...scored].sort((a, b) => b.blocking - a.blocking)[0];
+
+      // Update overview KPIs when Men's
+      if (currentGender === "men" && leader) {
+        document.getElementById("ov-leader-name").textContent = `${leader.flag} ${leader.name}`;
+        document.getElementById("ov-leader-score").textContent = `${leader.final.toFixed(2)} Index (VS1–VS5)`;
+        document.getElementById("ov-team-count").textContent = `${scored.length} Teams`;
+      }
+
+      document.getElementById("annual-kpis").innerHTML = `
+        <div class="kpi-card green">
+          <div class="kpi-label">#1 VDDI Leader</div>
+          <div class="kpi-val">${leader.flag} ${leader.name}</div>
+          <div class="kpi-sub">${formatScaled(leader.final, leader.rawTotal)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg VDDI Score</div>
+          <div class="kpi-val">${formatScaled(avgVddi, Math.round(scored.reduce((a,b)=>a+b.rawTotal,0)/scored.length))}</div>
+          <div class="kpi-sub">Across ${scored.length} teams</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Top Scorer (VS1)</div>
+          <div class="kpi-val">${topScorer.flag} ${topScorer.name}</div>
+          <div class="kpi-sub">${topScorer.scoring} pts</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Top Blocker (VS3)</div>
+          <div class="kpi-val">${topBlocker.flag} ${topBlocker.name}</div>
+          <div class="kpi-sub">${topBlocker.blocking} blocks</div>
+        </div>
+      `;
 
       const maxRawTotal = Math.max(...scored.map(t => t.rawTotal)) || 1;
-
       document.getElementById("chart-container").innerHTML = scored.slice(0, 8).map((t, i) => {
         const widthPct = currentScale === "raw" ? (t.rawTotal / maxRawTotal) * 100 : t.final;
-        const displayVal = currentScale === "raw" ? t.rawTotal : formatScaled(t.final, t.rawTotal);
+        const val = currentScale === "raw" ? t.rawTotal : formatScaled(t.final, t.rawTotal);
         return `
           <div class="bar-row">
             <div class="bar-label">${t.flag} ${t.name}</div>
-            <div class="bar-track"><div class="bar-fill ${i === 0 ? "top" : ""}" style="width:${widthPct.toFixed(1)}%"></div></div>
-            <div class="bar-val">${displayVal}</div>
+            <div class="bar-track"><div class="bar-fill ${i===0 ? 'top' : ''}" style="width:${widthPct.toFixed(1)}%"></div></div>
+            <div class="bar-val">${val}</div>
           </div>
         `;
       }).join("");
 
       document.getElementById("table-body").innerHTML = scored.map((t, i) => {
-        const cell = (norm, raw) => {
-          const mainVal = formatScaled(norm, raw);
-          return (currentMode === "admin" && currentScale !== "raw")
-            ? `${mainVal}<span class="raw-sub">(${raw})</span>`
-            : `${mainVal}`;
-        };
+        const vs6Display = t.vs6Norm !== null ? formatScaled(t.vs6Norm, t.vs6) : `<span class="pending-cell">Pending</span>`;
         const finalVal = currentScale === "raw" ? t.rawTotal : formatScaled(t.final, t.rawTotal);
         return `
           <tr>
             <td><strong>#${i + 1}</strong></td>
             <td><strong>${t.flag} ${t.name}</strong></td>
-            <td>${cell(t.vs1, t.scoring)}</td>
-            <td>${cell(t.vs2, t.attacking)}</td>
-            <td>${cell(t.vs3, t.blocking)}</td>
-            <td>${cell(t.vs4, t.serving)}</td>
-            <td>${cell(t.vs5, t.digging)}</td>
+            <td>${formatScaled(t.vs1, t.scoring)}</td>
+            <td>${formatScaled(t.vs2, t.attacking)}</td>
+            <td>${formatScaled(t.vs3, t.blocking)}</td>
+            <td>${formatScaled(t.vs4, t.serving)}</td>
+            <td>${formatScaled(t.vs5, t.digging)}</td>
+            <td>${vs6Display}</td>
             <td class="score-highlight">${finalVal}</td>
-            <td class="admin-cell">
-              <button class="btn btn-ghost" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="editTeam('${t.name.replace(/'/g, "\'")}')">Edit</button>
-              <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteTeam('${t.name.replace(/'/g, "\'")}')">Del</button>
-            </td>
           </tr>
         `;
       }).join("");
     }
 
-    selectCycle('annual', document.querySelector('#comp-cycles .comp-tab'));
-    recalc();
+    function renderRadarSection() {
+      const list = window.datasets[currentGender] || [];
+      const selector = document.getElementById("radar-team-selector");
+      const tbody = document.getElementById("compare-table-body");
+
+      if (!list.length) {
+        selector.innerHTML = `<span style="color:var(--muted); font-size:0.84rem;">No data yet for ${currentGender === 'men' ? "Men's" : "Women's"} division.</span>`;
+        tbody.innerHTML = "";
+        if (radarChartInstance) { radarChartInstance.destroy(); radarChartInstance = null; }
+        return;
+      }
+
+      const scored = computeScored(list);
+      // Keep only valid selected names
+      selectedRadarTeams = selectedRadarTeams.filter(n => scored.some(t => t.name === n));
+      if (!selectedRadarTeams.length) selectedRadarTeams = scored.slice(0, 3).map(t => t.name);
+
+      selector.innerHTML = scored.map(t => {
+        const active = selectedRadarTeams.includes(t.name);
+        return `<span class="team-chk ${active ? 'checked' : ''}" onclick="toggleRadarTeam('${t.name.replace(/'/g, "\\'")}')">${t.flag} ${t.name}</span>`;
+      }).join("");
+
+      const activeTeams = scored.filter(t => selectedRadarTeams.includes(t.name));
+      const ctx = document.getElementById("radarCanvas").getContext("2d");
+      if (radarChartInstance) radarChartInstance.destroy();
+
+      const hasVS6 = scored.some(t => t.vs6Norm !== null);
+      const labels = hasVS6
+        ? ["VS1 Scoring", "VS2 Attacking", "VS3 Blocking", "VS4 Serving", "VS5 Digging", "VS6 Live Stream"]
+        : ["VS1 Scoring", "VS2 Attacking", "VS3 Blocking", "VS4 Serving", "VS5 Digging"];
+
+      radarChartInstance = new Chart(ctx, {
+        type: "radar",
+        data: {
+          labels,
+          datasets: activeTeams.map((t, idx) => {
+            const color = COLORS[idx % COLORS.length];
+            const dataArr = hasVS6
+              ? [t.vs1, t.vs2, t.vs3, t.vs4, t.vs5, t.vs6Norm || 0]
+              : [t.vs1, t.vs2, t.vs3, t.vs4, t.vs5];
+            return {
+              label: `${t.flag} ${t.name}`,
+              data: dataArr.map(v => +v.toFixed(2)),
+              borderColor: color,
+              backgroundColor: color + "26",
+              borderWidth: 2,
+              pointBackgroundColor: color,
+              pointRadius: 3
+            };
+          })
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              angleLines: { color: "rgba(148,163,184,0.18)" },
+              grid: { color: "rgba(148,163,184,0.18)" },
+              pointLabels: { color: "#e2e8f0", font: { size: 12, weight: "700" } },
+              ticks: { display: false, stepSize: 20 }
+            }
+          },
+          plugins: {
+            legend: { labels: { color: "#f8fafc", font: { size: 12 } } }
+          }
+        }
+      });
+
+      tbody.innerHTML = activeTeams.map(t => `
+        <tr>
+          <td><strong>${t.flag} ${t.name}</strong></td>
+          <td>${t.vs1.toFixed(2)}</td>
+          <td>${t.vs2.toFixed(2)}</td>
+          <td>${t.vs3.toFixed(2)}</td>
+          <td>${t.vs4.toFixed(2)}</td>
+          <td>${t.vs5.toFixed(2)}</td>
+          <td>${t.vs6Norm !== null ? t.vs6Norm.toFixed(2) : '<span class="pending-cell">Pending</span>'}</td>
+          <td class="score-highlight">${t.final.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleRadarTeam(name) {
+      if (selectedRadarTeams.includes(name)) {
+        if (selectedRadarTeams.length > 1) selectedRadarTeams = selectedRadarTeams.filter(n => n !== name);
+      } else {
+        selectedRadarTeams.push(name);
+      }
+      renderRadarSection();
+    }
+    function selectTopN(n) {
+      const scored = computeScored(window.datasets[currentGender] || []);
+      selectedRadarTeams = scored.slice(0, n).map(t => t.name);
+      renderRadarSection();
+    }
+    function selectAllTeams() {
+      selectedRadarTeams = (window.datasets[currentGender] || []).map(t => t.name);
+      renderRadarSection();
+    }
+    function clearSelectedTeams() {
+      const list = window.datasets[currentGender] || [];
+      selectedRadarTeams = list.length ? [list[0].name] : [];
+      renderRadarSection();
+    }
+
+    window.renderAll = function() {
+      recalc();
+      if (document.getElementById("page-compare").classList.contains("active")) renderRadarSection();
+    };
+
+    renderCompPages();
+    window.renderBranding();
+    window.renderAll();
   </script>
 </body>
 </html>
