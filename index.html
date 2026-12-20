@@ -834,6 +834,27 @@
       { name: "China", flag: "🇨🇳", scoring: 668, attacking: 518, blocking: 92, serving: 58, digging: 288, vs6: null }
     ];
 
+    const DEFAULT_WOMEN = [
+      { name: "Brazil", flag: "🇧🇷", scoring: 1091, attacking: 841, blocking: 173, serving: 77, digging: 712, vs6: null },
+      { name: "Türkiye", flag: "🇹🇷", scoring: 1072, attacking: 856, blocking: 149, serving: 67, digging: 738, vs6: null },
+      { name: "Italy", flag: "🇮🇹", scoring: 1041, attacking: 811, blocking: 139, serving: 91, digging: 750, vs6: null },
+      { name: "China", flag: "🇨🇳", scoring: 1005, attacking: 817, blocking: 143, serving: 45, digging: 816, vs6: null },
+      { name: "Canada", flag: "🇨🇦", scoring: 996, attacking: 768, blocking: 151, serving: 77, digging: 610, vs6: null },
+      { name: "Japan", flag: "🇯🇵", scoring: 891, attacking: 781, blocking: 56, serving: 54, digging: 749, vs6: null },
+      { name: "Poland", flag: "🇵🇱", scoring: 877, attacking: 715, blocking: 115, serving: 47, digging: 687, vs6: null },
+      { name: "United States", flag: "🇺🇸", scoring: 861, attacking: 672, blocking: 133, serving: 56, digging: 579, vs6: null },
+      { name: "Serbia", flag: "🇷🇸", scoring: 793, attacking: 611, blocking: 136, serving: 46, digging: 577, vs6: null },
+      { name: "Germany", flag: "🇩🇪", scoring: 775, attacking: 614, blocking: 110, serving: 51, digging: 641, vs6: null },
+      { name: "France", flag: "🇫🇷", scoring: 757, attacking: 585, blocking: 115, serving: 57, digging: 598, vs6: null },
+      { name: "Ukraine", flag: "🇺🇦", scoring: 754, attacking: 593, blocking: 112, serving: 49, digging: 575, vs6: null },
+      { name: "Belgium", flag: "🇧🇪", scoring: 735, attacking: 593, blocking: 97, serving: 45, digging: 637, vs6: null },
+      { name: "Thailand", flag: "🇹🇭", scoring: 722, attacking: 624, blocking: 55, serving: 43, digging: 644, vs6: null },
+      { name: "Dominican Republic", flag: "🇩🇴", scoring: 717, attacking: 572, blocking: 118, serving: 27, digging: 547, vs6: null },
+      { name: "Czechia", flag: "🇨🇿", scoring: 713, attacking: 556, blocking: 120, serving: 37, digging: 545, vs6: null },
+      { name: "Netherlands", flag: "🇳🇱", scoring: 711, attacking: 565, blocking: 102, serving: 44, digging: 506, vs6: null },
+      { name: "Bulgaria", flag: "🇧🇬", scoring: 620, attacking: 481, blocking: 93, serving: 46, digging: 553, vs6: null }
+    ];
+
     const DEFAULT_BRANDING = {
       brandName: "VDDI 2026",
       brandLogo: "vddi-logo.png",
@@ -846,7 +867,7 @@
 
     window.datasets = {
       men: JSON.parse(localStorage.getItem("vddi_teams_men") || "null") || [...DEFAULT_MEN],
-      women: JSON.parse(localStorage.getItem("vddi_teams_women") || "null") || []
+      women: (JSON.parse(localStorage.getItem("vddi_teams_women") || "null")?.length ? JSON.parse(localStorage.getItem("vddi_teams_women")) : [...DEFAULT_WOMEN])
     };
     window.brandingConfig = JSON.parse(localStorage.getItem("vddi_branding") || "null") || DEFAULT_BRANDING;
 
