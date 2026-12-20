@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VDDI 2026 — Volleyball Dominance & Digital Impact Index</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-card: #0f1629;
+      --bg-card-hover: #16203a;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --vnl-red: #e11d48;
+      --vnl-blue: #2563eb;
+      --vbtv-green: #10b981;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.6;
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(225, 29, 72, 0.16), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(37, 99, 235, 0.2), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--vnl-red), var(--vnl-blue));
+      box-shadow: 0 0 12px var(--vnl-red);
+    }
+    .vbtv-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #07130f;
+      background: var(--vbtv-green);
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Hero */
+    header {
+      position: relative;
+      padding: 4.5rem 1.25rem 3.5rem;
+      text-align: center;
+      background:
+        linear-gradient(180deg, rgba(7, 11, 20, 0.65) 0%, rgba(7, 11, 20, 0.95) 100%),
+        linear-gradient(120deg, rgba(225, 29, 72, 0.35), rgba(37, 99, 235, 0.35)),
+        url('171140.jpg') center/cover no-repeat;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    header h1 {
+      font-size: clamp(1.9rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+      margin: 0 auto 0.85rem;
+      line-height: 1.15;
+    }
+    header p {
+      max-width: 720px;
+      margin: 0 auto 1.75rem;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+    section { margin-bottom: 2.75rem; }
+    .sec-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sec-title::before {
+      content: "";
+      width: 5px;
+      height: 20px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--vnl-red), var(--vnl-blue));
+    }
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Grids & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+      color: #fff;
+    }
+    .card p { font-size: 0.9rem; color: #cbd5e1; }
+
+    /* Competition Menu */
+    .comp-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .comp-tab {
+      background: var(--bg-card);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .comp-tab.active {
+      background: linear-gradient(90deg, var(--vnl-red), var(--vnl-blue));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Bar Chart */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 64px;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .bar-label { font-weight: 700; font-size: 0.88rem; }
+    .bar-track {
+      height: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--vnl-blue), var(--vnl-red));
+      transition: width 0.5s ease;
+    }
+    .bar-fill.top {
+      background: linear-gradient(90deg, var(--vbtv-green), #34d399);
+    }
+    .bar-val {
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 0.8rem 0.9rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+    tbody tr:hover { background: var(--bg-card-hover); }
+    .score-highlight { font-weight: 800; color: #6ee7b7; font-size: 0.95rem; }
+
+    /* Sliders */
+    .slider-item { margin-bottom: 0.75rem; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--vnl-red);
+      cursor: pointer;
+    }
+
+    /* Gallery */
+    .photo-card {
+      position: relative;
+      height: 190px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: #111827;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      padding: 1rem;
+    }
+    .photo-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 25%, rgba(7, 11, 20, 0.92) 100%);
+    }
+    .photo-meta { position: relative; z-index: 2; }
+    .photo-meta h4 { font-size: 0.95rem; color: #fff; }
+    .photo-meta span { font-size: 0.78rem; color: #cbd5e1; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.95);
+      padding: 2rem 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+    footer h4 { color: #fff; margin-bottom: 0.35rem; }
+
+    @media (max-width: 600px) {
+      .bar-row { grid-template-columns: 115px 1fr 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>VDDI 2026</span>
+        <span class="vbtv-pill">VBTV THEME</span>
+      </div>
+      <div class="nav-actions">
+        <a href="#ranking" class="btn btn-ghost">Rankings</a>
+        <a href="#simulator" class="btn btn-ghost">Simulator</a>
+        <a href="#developer" class="btn btn-green">Developer API</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="hero-badge">FIVB Global Volleyball Analytics • Informetrika (SIP346)</div>
+    <h1>Volleyball Dominance &amp; Digital Impact Index (VDDI)</h1>
+    <p>A holistic, normalized ranking framework evaluating international volleyball teams across scoring, attacking, blocking, serving, and floor defense—built to scale across all FIVB competitions.</p>
+    <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+      <a href="#ranking" class="btn btn-primary">Explore VNL 2026 Standings</a>
+      <a href="#competitions" class="btn btn-ghost">FIVB Competition Hub</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Background, Objective, Benefits -->
+    <section id="about">
+      <h2 class="sec-title">About VDDI</h2>
+      <p class="sec-sub">Transforming separated match statistics into a single, balanced dominance index (0–100 scale).</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Background</h3>
+          <p>Traditional standings only reflect win-loss outcomes. Teams with strong defensive or serving balance can be overlooked when evaluated purely by single-match knockout results.</p>
+        </div>
+        <div class="card">
+          <h3>Objective</h3>
+          <p>To construct an adaptive composite index combining five core technical pillars using highest-ratio normalization (0–100) and customizable indicator weights.</p>
+        </div>
+        <div class="card">
+          <h3>Benefits &amp; Vision</h3>
+          <p>Designed for analysts, federations, and fans—ready to expand across VNL, World Championships, Olympic Games, Club World Championships, and zonal competitions (AVC, CEV, etc.).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official FIVB Competitions Menu -->
+    <section id="competitions">
+      <h2 class="sec-title">FIVB Competition Ecosystem</h2>
+      <p class="sec-sub">Categorized directly from the official <strong>fivb.com/volleyball/fivb-competitions/</strong> structure.</p>
+      <div class="comp-groups">
+        <button class="comp-tab active" onclick="selectComp('vnl', this)">Annual Events (VNL Active)</button>
+        <button class="comp-tab" onclick="selectComp('biennial', this)">Biennial Events (World Cup)</button>
+        <button class="comp-tab" onclick="selectComp('quad', this)">Quadrennial (Olympics)</button>
+        <button class="comp-tab" onclick="selectComp('age', this)">Age Group (U21 / U19 / U17)</button>
+        <button class="comp-tab" onclick="selectComp('zonal', this)">Zonal (AVC, CEV, SAVA)</button>
+      </div>
+      <div class="card" id="comp-detail">
+        <h3 style="color:#6ee7b7;">Annual Events — Live Dataset: VNL 2026 Men's</h3>
+        <p>Includes: <strong>Volleyball Nations League (VNL)</strong>, <strong>Volleyball Challenger Cup</strong>, <strong>Men's Club World Championship</strong>, and <strong>Women's Club World Championship</strong>.</p>
+      </div>
+    </section>
+
+    <!-- Action Photo Highlights -->
+    <section>
+      <h2 class="sec-title">Match Action Highlights</h2>
+      <p class="sec-sub">Place <code>171140.jpg</code>, <code>171141.jpg</code>, <code>171142.jpg</code>, and <code>171143.jpg</code> in the same folder as this HTML file.</p>
+      <div class="grid-3">
+        <div class="photo-card" style="background-image:url('171141.jpg');">
+          <div class="photo-meta">
+            <h4>#1 VDDI Leader: Poland</h4>
+            <span>Highest all-around balance (94.16)</span>
+          </div>
+        </div>
+        <div class="photo-card" style="background-image:url('171142.jpg');">
+          <div class="photo-meta">
+            <h4>VS2 Attacking &amp; VS3 Blocking</h4>
+            <span>Net dominance &amp; triple-block impact</span>
+          </div>
+        </div>
+        <div class="photo-card" style="background-image:url('171143.jpg');">
+          <div class="photo-meta">
+            <h4>VS5 Floor Defense (Digging)</h4>
+            <span>Defensive recovery &amp; rally extension</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulator & Chart -->
+    <section id="simulator">
+      <h2 class="sec-title">Live Weighting Simulator</h2>
+      <p class="sec-sub">Adjust weights below to recalculate all rankings in real time (default: 25% / 20% / 20% / 15% / 20%).</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="slider-item">
+            <div class="slider-head"><span>VS1: Scoring Power</span><span id="w-vs1-lbl">25%</span></div>
+            <input type="range" id="w-vs1" min="0" max="50" value="25" oninput="recalc()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>VS2: Attacking Dominance</span><span id="w-vs2-lbl">20%</span></div>
+            <input type="range" id="w-vs2" min="0" max="50" value="20" oninput="recalc()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>VS3: Net Defense (Blocking)</span><span id="w-vs3-lbl">20%</span></div>
+            <input type="range" id="w-vs3" min="0" max="50" value="20" oninput="recalc()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>VS4: Service Pressure (Aces)</span><span id="w-vs4-lbl">15%</span></div>
+            <input type="range" id="w-vs4" min="0" max="50" value="15" oninput="recalc()" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>VS5: Floor Defense (Digging)</span><span id="w-vs5-lbl">20%</span></div>
+            <input type="range" id="w-vs5" min="0" max="50" value="20" oninput="recalc()" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+            <span id="weight-sum" style="font-size:0.85rem; color:#6ee7b7; font-weight:700;">Total Weight: 100%</span>
+            <button class="btn btn-ghost" onclick="resetWeights()">Reset Default</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.85rem;">Dynamic Ranking Chart</h3>
+          <div id="chart-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ranking Table -->
+    <section id="ranking">
+      <h2 class="sec-title">VNL 2026 Men's VDDI Leaderboard</h2>
+      <p class="sec-sub">Top 5 teams normalized against the highest raw value in each category (0–100 scale).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>VDDI Rank</th>
+              <th>Country</th>
+              <th>VS1 Scoring</th>
+              <th>VS2 Attacking</th>
+              <th>VS3 Blocking</th>
+              <th>VS4 Serving</th>
+              <th>VS5 Digging</th>
+              <th>Final VDDI</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Developer Portal -->
+    <section id="developer">
+      <h2 class="sec-title">Developer Schema &amp; Formula</h2>
+      <p class="sec-sub">Ready for future integration with Firebase, Supabase, or automated FIVB data feeds.</p>
+      <div class="card" style="font-family:monospace; font-size:0.85rem; color:#a7f3d0; overflow-x:auto;">
+        <div><strong>Normalization Formula:</strong> Score = (Team Value / Max Value) × 100</div>
+        <div style="margin-top:0.35rem;"><strong>Composite Index:</strong> VDDI = (VS1×w1 + VS2×w2 + VS3×w3 + VS4×w4 + VS5×w5) / Σw</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h4>Author</h4>
+        <p><strong>Aisyah Diha Octaviani</strong><br />NIM: 177231116<br />Informetrika (SIP346) — Universitas Airlangga</p>
+      </div>
+      <div>
+        <h4>Data Sources</h4>
+        <p>Volleyball World — VNL 2026 Team Statistics (volleyballworld.com)<br />FIVB Competitions Directory (fivb.com)</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const compInfo = {
+      vnl: {
+        title: "Annual Events — Live Dataset: VNL 2026 Men's",
+        desc: "Includes: <strong>Volleyball Nations League (VNL)</strong>, <strong>Volleyball Challenger Cup</strong>, <strong>Men's Club World Championship</strong>, and <strong>Women's Club World Championship</strong>."
+      },
+      biennial: {
+        title: "Biennial Events (Senior)",
+        desc: "Includes: <strong>Men's World Cup</strong> and <strong>Women's World Cup</strong> (2025, 2027, etc.) — planned for Phase 2 integration."
+      },
+      quad: {
+        title: "Quadrennial Events (Senior)",
+        desc: "Includes: <strong>Olympic Games</strong> (2024, 2028, etc.) — planned for historical dominance tracking."
+      },
+      age: {
+        title: "Age Group Categories",
+        desc: "Includes: <strong>U21, U19, and U17 World Championships</strong> (Men's/Boys' &amp; Women's/Girls')."
+      },
+      zonal: {
+        title: "Zonal Associations &amp; Continental",
+        desc: "Includes: <strong>AVC</strong> (Asia), <strong>CAVB</strong> (Africa), <strong>CEV</strong> (Europe), <strong>CSV</strong> (South America), <strong>NORCECA</strong>, and regional bodies such as <strong>SAVA</strong>."
+      }
+    };
+
+    const rawTeams = [
+      { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467 },
+      { name: "Slovenia", flag: "🇸🇮", scoring: 1005, attacking: 785, blocking: 139, serving: 81, digging: 456 },
+      { name: "Japan", flag: "🇯🇵", scoring: 1052, attacking: 891, blocking: 98, serving: 63, digging: 547 },
+      { name: "United States", flag: "🇺🇸", scoring: 966, attacking: 750, blocking: 129, serving: 87, digging: 457 },
+      { name: "Italy", flag: "🇮🇹", scoring: 822, attacking: 641, blocking: 110, serving: 71, digging: 384 }
+    ];
+
+    const maxVals = {
+      scoring: Math.max(...rawTeams.map(t => t.scoring)),
+      attacking: Math.max(...rawTeams.map(t => t.attacking)),
+      blocking: Math.max(...rawTeams.map(t => t.blocking)),
+      serving: Math.max(...rawTeams.map(t => t.serving)),
+      digging: Math.max(...rawTeams.map(t => t.digging))
+    };
+
+    function selectComp(key, btn) {
+      document.querySelectorAll(".comp-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const info = compInfo[key];
+      document.getElementById("comp-detail").innerHTML = `<h3 style="color:#6ee7b7;">${info.title}</h3><p>${info.desc}</p>`;
+    }
+
+    function resetWeights() {
+      document.getElementById("w-vs1").value = 25;
+      document.getElementById("w-vs2").value = 20;
+      document.getElementById("w-vs3").value = 20;
+      document.getElementById("w-vs4").value = 15;
+      document.getElementById("w-vs5").value = 20;
+      recalc();
+    }
+
+    function recalc() {
+      const w1 = +document.getElementById("w-vs1").value;
+      const w2 = +document.getElementById("w-vs2").value;
+      const w3 = +document.getElementById("w-vs3").value;
+      const w4 = +document.getElementById("w-vs4").value;
+      const w5 = +document.getElementById("w-vs5").value;
+      const sum = w1 + w2 + w3 + w4 + w5 || 1;
+
+      document.getElementById("w-vs1-lbl").textContent = w1 + "%";
+      document.getElementById("w-vs2-lbl").textContent = w2 + "%";
+      document.getElementById("w-vs3-lbl").textContent = w3 + "%";
+      document.getElementById("w-vs4-lbl").textContent = w4 + "%";
+      document.getElementById("w-vs5-lbl").textContent = w5 + "%";
+      document.getElementById("weight-sum").textContent = `Total Weight: ${w1 + w2 + w3 + w4 + w5}%`;
+
+      const scored = rawTeams.map(t => {
+        const vs1 = (t.scoring / maxVals.scoring) * 100;
+        const vs2 = (t.attacking / maxVals.attacking) * 100;
+        const vs3 = (t.blocking / maxVals.blocking) * 100;
+        const vs4 = (t.serving / maxVals.serving) * 100;
+        const vs5 = (t.digging / maxVals.digging) * 100;
+        const final = (vs1*w1 + vs2*w2 + vs3*w3 + vs4*w4 + vs5*w5) / sum;
+        return { ...t, vs1, vs2, vs3, vs4, vs5, final };
+      }).sort((a, b) => b.final - a.final);
+
+      document.getElementById("chart-container").innerHTML = scored.map((t, i) => `
+        <div class="bar-row">
+          <div class="bar-label">${t.flag} ${t.name}</div>
+          <div class="bar-track"><div class="bar-fill ${i === 0 ? "top" : ""}" style="width:${t.final.toFixed(1)}%"></div></div>
+          <div class="bar-val">${t.final.toFixed(2)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("table-body").innerHTML = scored.map((t, i) => `
+        <tr>
+          <td><strong>#${i + 1}</strong></td>
+          <td><strong>${t.flag} ${t.name}</strong></td>
+          <td>${t.vs1.toFixed(2)}</td>
+          <td>${t.vs2.toFixed(2)}</td>
+          <td>${t.vs3.toFixed(2)}</td>
+          <td>${t.vs4.toFixed(2)}</td>
+          <td>${t.vs5.toFixed(2)}</td>
+          <td class="score-highlight">${t.final.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    recalc();
+  </script>
+</body>
+</html>
