@@ -150,7 +150,9 @@
     <div class="tabs">
       <button class="tab-btn active" onclick="openTab('teams', this)">1. Team Statistics (Men's / Women's)</button>
       <button class="tab-btn" onclick="openTab('logos', this)">2. Brand &amp; Sponsor Logos (Marquee)</button>
-      <button class="tab-btn" onclick="openTab('schema', this)">3. Raw JSON Schema</button>
+      <button class="tab-btn" onclick="openTab('media', this)">3. News &amp; Video Highlights</button>
+      <button class="tab-btn" onclick="openTab('upcoming', this)">4. Upcoming Matches</button>
+      <button class="tab-btn" onclick="openTab('schema', this)">5. Raw JSON Schema</button>
     </div>
 
     <!-- TAB 1: TEAMS -->
@@ -295,6 +297,87 @@
       </div>
     </div>
 
+
+    <!-- TAB 3: NEWS & VIDEO HIGHLIGHTS -->
+    <div class="panel" id="tab-media">
+      <div class="card">
+        <h3>Add News / Update</h3>
+        <form onsubmit="addNews(event)">
+          <div class="form-grid">
+            <div><label>Category</label><input id="n-cat" required placeholder="e.g. Analysis / Official" /></div>
+            <div><label>Date Label</label><input id="n-date" placeholder="e.g. Dec 2026" /></div>
+            <div><label>Title</label><input id="n-title" required placeholder="Headline" /></div>
+            <div><label>Thumbnail Image File / URL</label><input id="n-img" placeholder="e.g. photo-2.png" /></div>
+            <div><label>Summary</label><input id="n-sum" required placeholder="Short description" /></div>
+            <div><label>Read More Link (Optional)</label><input id="n-url" placeholder="https://... or #annual" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add News Item</button>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3 style="margin-bottom:0.75rem;">Active News</h3>
+        <table>
+          <thead><tr><th>Category</th><th>Title</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="admin-news-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Add Video Highlight (YouTube)</h3>
+        <form onsubmit="addVideo(event)">
+          <div class="form-grid">
+            <div><label>Video Title</label><input id="v-title" required placeholder="e.g. VNL 2026 Final Highlights" /></div>
+            <div><label>Subtitle / Event</label><input id="v-sub" placeholder="e.g. Annual • Men's VNL" /></div>
+            <div><label>YouTube URL</label><input id="v-url" required placeholder="https://www.youtube.com/watch?v=..." /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add Video</button>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3 style="margin-bottom:0.75rem;">Active Videos</h3>
+        <table>
+          <thead><tr><th>Title</th><th>Subtitle</th><th>YouTube URL</th><th>Action</th></tr></thead>
+          <tbody id="admin-videos-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: UPCOMING MATCHES -->
+    <div class="panel" id="tab-upcoming">
+      <div class="card">
+        <h3>Add Upcoming Match / Event</h3>
+        <form onsubmit="addUpcoming(event)">
+          <div class="form-grid">
+            <div>
+              <label>Competition Category</label>
+              <select id="u-cat">
+                <option value="annual">Annual (VNL)</option>
+                <option value="biennial">Biennial (World Champ)</option>
+                <option value="quad">Quadrennial (Olympics)</option>
+                <option value="age">Age Group (U21/U19/U17)</option>
+                <option value="zonal">Zonal &amp; Continental</option>
+              </select>
+            </div>
+            <div><label>Label / Badge</label><input id="u-label" required placeholder="e.g. VNL 2027 Upcoming" /></div>
+            <div><label>Match / Event Title</label><input id="u-teams" required placeholder="e.g. Poland vs Japan" /></div>
+            <div><label>Date / Window</label><input id="u-date" placeholder="e.g. June 2027" /></div>
+            <div><label>Venue / Host (Optional)</label><input id="u-venue" placeholder="e.g. Tokyo, Japan" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">+ Add Upcoming Match</button>
+        </form>
+      </div>
+
+      <div class="card table-wrap">
+        <h3 style="margin-bottom:0.75rem;">Scheduled Upcoming Matches</h3>
+        <table>
+          <thead><tr><th>Category</th><th>Label</th><th>Match / Event</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody id="admin-upcoming-body"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- TAB 3: SCHEMA -->
     <div class="panel" id="tab-schema">
       <div class="card">
@@ -378,6 +461,92 @@
       women: (JSON.parse(localStorage.getItem("vddi_teams_women") || "null")?.length ? JSON.parse(localStorage.getItem("vddi_teams_women")) : [...DEFAULT_WOMEN])
     };
     window.branding = JSON.parse(localStorage.getItem("vddi_branding") || "null") || DEFAULT_BRANDING;
+    window.media = JSON.parse(localStorage.getItem("vddi_media") || "null") || { news: [], videos: [] };
+    window.upcoming = JSON.parse(localStorage.getItem("vddi_upcoming") || "null") || [];
+
+    onSnapshot(doc(db, "vddi_config", "media"), (snap) => {
+      if (snap.exists()) {
+        window.media = snap.data();
+        localStorage.setItem("vddi_media", JSON.stringify(window.media));
+      }
+      if (window.renderAdminMedia) window.renderAdminMedia();
+    });
+    onSnapshot(doc(db, "vddi_config", "upcoming"), (snap) => {
+      if (snap.exists()) {
+        window.upcoming = snap.data().items || [];
+        localStorage.setItem("vddi_upcoming", JSON.stringify(window.upcoming));
+      }
+      if (window.renderAdminUpcoming) window.renderAdminUpcoming();
+    });
+
+    window.addNews = async function(e) {
+      e.preventDefault();
+      window.media.news = window.media.news || [];
+      window.media.news.unshift({
+        category: document.getElementById("n-cat").value.trim(),
+        date: document.getElementById("n-date").value.trim(),
+        title: document.getElementById("n-title").value.trim(),
+        image: document.getElementById("n-img").value.trim() || "photo-2.png",
+        summary: document.getElementById("n-sum").value.trim(),
+        url: document.getElementById("n-url").value.trim()
+      });
+      localStorage.setItem("vddi_media", JSON.stringify(window.media));
+      e.target.reset();
+      window.renderAdminMedia();
+      try { await setDoc(doc(db, "vddi_config", "media"), window.media); } catch (err) {}
+    };
+
+    window.deleteNews = async function(i) {
+      window.media.news.splice(i, 1);
+      localStorage.setItem("vddi_media", JSON.stringify(window.media));
+      window.renderAdminMedia();
+      try { await setDoc(doc(db, "vddi_config", "media"), window.media); } catch (err) {}
+    };
+
+    window.addVideo = async function(e) {
+      e.preventDefault();
+      window.media.videos = window.media.videos || [];
+      window.media.videos.unshift({
+        title: document.getElementById("v-title").value.trim(),
+        subtitle: document.getElementById("v-sub").value.trim(),
+        youtube: document.getElementById("v-url").value.trim()
+      });
+      localStorage.setItem("vddi_media", JSON.stringify(window.media));
+      e.target.reset();
+      window.renderAdminMedia();
+      try { await setDoc(doc(db, "vddi_config", "media"), window.media); } catch (err) {}
+    };
+
+    window.deleteVideo = async function(i) {
+      window.media.videos.splice(i, 1);
+      localStorage.setItem("vddi_media", JSON.stringify(window.media));
+      window.renderAdminMedia();
+      try { await setDoc(doc(db, "vddi_config", "media"), window.media); } catch (err) {}
+    };
+
+    window.addUpcoming = async function(e) {
+      e.preventDefault();
+      window.upcoming = window.upcoming || [];
+      window.upcoming.unshift({
+        category: document.getElementById("u-cat").value,
+        label: document.getElementById("u-label").value.trim(),
+        teams: document.getElementById("u-teams").value.trim(),
+        date: document.getElementById("u-date").value.trim(),
+        venue: document.getElementById("u-venue").value.trim()
+      });
+      localStorage.setItem("vddi_upcoming", JSON.stringify(window.upcoming));
+      e.target.reset();
+      window.renderAdminUpcoming();
+      try { await setDoc(doc(db, "vddi_config", "upcoming"), { items: window.upcoming }); } catch (err) {}
+    };
+
+    window.deleteUpcoming = async function(i) {
+      window.upcoming.splice(i, 1);
+      localStorage.setItem("vddi_upcoming", JSON.stringify(window.upcoming));
+      window.renderAdminUpcoming();
+      try { await setDoc(doc(db, "vddi_config", "upcoming"), { items: window.upcoming }); } catch (err) {}
+    };
+
 
     onSnapshot(collection(db, "vddi_teams"), (snap) => {
       if (!snap.empty) {
@@ -499,6 +668,8 @@
         document.getElementById("admin-app").style.display = "block";
         window.renderAdminTeams();
         window.renderAdminLogos();
+        window.renderAdminMedia();
+        window.renderAdminUpcoming();
       } else {
         document.getElementById("pin-err").textContent = "Invalid PIN (default: 2026)";
       }
@@ -565,6 +736,40 @@
           <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteLogo(${i})">Remove</button></td>
         </tr>
       `).join("");
+    };
+
+    window.renderAdminMedia = function() {
+      const m = window.media || { news: [], videos: [] };
+      document.getElementById("admin-news-body").innerHTML = (m.news || []).map((n, i) => `
+        <tr>
+          <td>${n.category}</td>
+          <td><strong>${n.title}</strong></td>
+          <td>${n.date || ''}</td>
+          <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteNews(${i})">Remove</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted); text-align:center;">No news items yet.</td></tr>`;
+
+      document.getElementById("admin-videos-body").innerHTML = (m.videos || []).map((v, i) => `
+        <tr>
+          <td><strong>${v.title}</strong></td>
+          <td>${v.subtitle || ''}</td>
+          <td><code>${v.youtube}</code></td>
+          <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteVideo(${i})">Remove</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="color:var(--muted); text-align:center;">No videos yet.</td></tr>`;
+    };
+
+    window.renderAdminUpcoming = function() {
+      const list = window.upcoming || [];
+      document.getElementById("admin-upcoming-body").innerHTML = list.map((u, i) => `
+        <tr>
+          <td><code>${u.category}</code></td>
+          <td>${u.label}</td>
+          <td><strong>${u.teams}</strong></td>
+          <td>${u.date || 'TBD'}</td>
+          <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteUpcoming(${i})">Remove</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted); text-align:center;">No upcoming matches yet.</td></tr>`;
     };
   </script>
 </body>
