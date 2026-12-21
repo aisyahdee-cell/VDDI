@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VDDI Curator Console</title>
+  <title>VDDI Curator Console — Auth & Import/Export</title>
+  <!-- SheetJS for Excel (.xlsx) & CSV import/export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF + AutoTable for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --bg-dark: #050811;
@@ -14,6 +19,7 @@
       --accent: #10b981;
       --red: #e11d48;
       --blue: #2563eb;
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,7 +29,7 @@
       padding: 1.5rem 1.25rem 4rem;
       line-height: 1.5;
     }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1160px; margin: 0 auto; }
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -70,7 +76,7 @@
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 0.75rem;
       margin: 0.85rem 0 1rem;
     }
@@ -97,20 +103,37 @@
     }
     .btn-primary { background: linear-gradient(90deg, var(--red), var(--blue)); color: #fff; }
     .btn-green { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .btn-amber { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; }
     .btn-danger { background: rgba(225,29,72,0.18); border: 1px solid rgba(225,29,72,0.45); color: #fda4af; }
     table { width: 100%; border-collapse: collapse; min-width: 720px; }
     .table-wrap { overflow-x: auto; }
     th, td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--border); font-size: 0.82rem; text-align: left; }
     th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
-    .login-box {
-      max-width: 380px;
-      margin: 6rem auto;
+    .auth-box {
+      max-width: 410px;
+      margin: 4.5rem auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 2rem;
-      text-align: center;
+    }
+    .auth-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.25rem; }
+    .auth-tab {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: linear-gradient(90deg, var(--red), var(--blue));
+      border-color: transparent;
+      color: #fff;
     }
     .code-box {
       background: #060911;
@@ -123,39 +146,73 @@
       overflow-x: auto;
       white-space: pre;
     }
+    .io-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+    .helper { font-size: 0.76rem; color: var(--muted); margin-top: 0.4rem; }
   </style>
 </head>
 <body>
 
-  <div class="login-box" id="pin-gate">
-    <h2 style="margin-bottom:0.4rem;">VDDI Curator Console</h2>
-    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:1.1rem;">Enter curator PIN to manage datasets &amp; sponsor logos.</p>
-    <input type="password" id="pin-input" placeholder="Default PIN: 2026" style="text-align:center; margin-bottom:0.85rem;" />
-    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="unlockAdmin()">Unlock Console</button>
-    <p id="pin-err" style="color:#fda4af; font-size:0.78rem; margin-top:0.5rem;"></p>
+  <!-- AUTH GATE: Firebase Email/Password Sign In & Sign Up -->
+  <div class="auth-box" id="auth-gate">
+    <h2 style="margin-bottom:0.25rem; text-align:center;">VDDI Curator Console</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:1.1rem; text-align:center;">Sign in with your curator account to manage VDDI datasets.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchAuthMode('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthMode('signup')">Sign Up</button>
+    </div>
+
+    <form onsubmit="handleAuthSubmit(event)">
+      <div style="margin-bottom:0.75rem;">
+        <label>Email</label>
+        <input type="email" id="auth-email" required placeholder="curator@example.com" />
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label>Password</label>
+        <input type="password" id="auth-pass" required minlength="6" placeholder="Min. 6 characters" />
+      </div>
+      <button type="submit" class="btn btn-primary" id="auth-submit-btn" style="width:100%; justify-content:center;">Sign In</button>
+    </form>
+
+    <p id="auth-msg" style="color:#fda4af; font-size:0.78rem; margin-top:0.65rem; text-align:center;"></p>
+    <p class="helper" style="text-align:center; margin-top:0.9rem;">
+      Requires <strong>Email/Password</strong> enabled in Firebase Console → Authentication.
+    </p>
   </div>
 
+  <!-- MAIN ADMIN APP -->
   <div class="container" id="admin-app" style="display:none;">
     <div class="topbar">
       <div>
         <h2>VDDI 2026 — Curator &amp; Developer Console</h2>
-        <span style="font-size:0.8rem; color:var(--muted);">Project: <code>vddi-2026</code> • Syncs directly with public <code>index.html</code></span>
+        <span style="font-size:0.8rem; color:var(--muted);">
+          Signed in as <strong id="user-email-label" style="color:#e2e8f0;"></strong> • Project: <code>vddi-2026</code>
+        </span>
       </div>
-      <div style="display:flex; gap:0.5rem; align-items:center;">
-        <span class="pill" id="conn-pill">CONNECTED</span>
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <span class="pill" id="conn-pill">AUTHENTICATED</span>
         <a href="index.html" class="btn btn-ghost" style="text-decoration:none;">View Public Site →</a>
+        <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('teams', this)">1. Team Statistics (Men's / Women's)</button>
-      <button class="tab-btn" onclick="openTab('logos', this)">2. Brand &amp; Sponsor Logos (Marquee)</button>
+      <button class="tab-btn active" onclick="openTab('teams', this)">1. Team Statistics &amp; Import/Export</button>
+      <button class="tab-btn" onclick="openTab('logos', this)">2. Brand &amp; Sponsor Logos</button>
       <button class="tab-btn" onclick="openTab('media', this)">3. News &amp; Video Highlights</button>
       <button class="tab-btn" onclick="openTab('upcoming', this)">4. Upcoming Matches</button>
       <button class="tab-btn" onclick="openTab('schema', this)">5. Raw JSON Schema</button>
     </div>
 
-    <!-- TAB 1: TEAMS -->
+    <!-- TAB 1: TEAMS + IMPORT/EXPORT -->
     <div class="panel active" id="tab-teams">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
@@ -220,6 +277,22 @@
             <button type="button" class="btn btn-green" onclick="seedDefaultWomen()">Seed All 18 Women's Teams</button>
           </div>
         </form>
+
+        <!-- IMPORT / EXPORT BAR -->
+        <div class="io-bar">
+          <span style="font-size:0.75rem; font-weight:800; color:#e2e8f0; margin-right:0.25rem;">DATA IMPORT / EXPORT:</span>
+          <label class="btn btn-amber" style="margin:0; cursor:pointer;">
+            ⬆ Import Excel / CSV (.xlsx / .csv)
+            <input type="file" id="import-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportFile(event)" />
+          </label>
+          <button type="button" class="btn btn-ghost" onclick="downloadTemplateExcel()">⬇ Template Excel</button>
+          <button type="button" class="btn btn-green" onclick="exportToExcel()">⬇ Export Excel (.xlsx)</button>
+          <button type="button" class="btn btn-ghost" onclick="exportToCSV()">⬇ Export CSV (Sheets)</button>
+          <button type="button" class="btn btn-primary" onclick="exportToPDF()">⬇ Export PDF Report</button>
+        </div>
+        <p class="helper">
+          Supported columns for Excel/CSV import (flexible naming): <code>Country / Team / Name</code>, <code>Flag</code>, <code>Scoring / VS1</code>, <code>Attacking / VS2</code>, <code>Blocking / VS3</code>, <code>Serving / Aces / VS4</code>, <code>Digging / VS5</code>, <code>VS6 / Live</code>. Imported rows are saved to the currently selected division &amp; Firestore.
+        </p>
       </div>
 
       <div class="card table-wrap">
@@ -296,7 +369,6 @@
         </table>
       </div>
     </div>
-
 
     <!-- TAB 3: NEWS & VIDEO HIGHLIGHTS -->
     <div class="panel" id="tab-media">
@@ -378,7 +450,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: SCHEMA -->
+    <!-- TAB 5: SCHEMA -->
     <div class="panel" id="tab-schema">
       <div class="card">
         <h3>Current Firestore JSON Snapshot</h3>
@@ -389,6 +461,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -402,7 +475,54 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
+
+    let authMode = "signin";
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      document.getElementById("tab-signin").classList.toggle("active", mode === "signin");
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("auth-submit-btn").textContent = mode === "signin" ? "Sign In" : "Create Account";
+      document.getElementById("auth-msg").textContent = "";
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-pass").value;
+      const msg = document.getElementById("auth-msg");
+      msg.textContent = "Authenticating...";
+      try {
+        if (authMode === "signin") {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
+        msg.textContent = "";
+      } catch (err) {
+        msg.textContent = err.message.replace("Firebase: ", "");
+      }
+    };
+
+    window.logoutAdmin = async function() {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("auth-gate").style.display = "none";
+        document.getElementById("admin-app").style.display = "block";
+        document.getElementById("user-email-label").textContent = user.email;
+        window.renderAdminTeams();
+        window.renderAdminLogos();
+        window.renderAdminMedia();
+        window.renderAdminUpcoming();
+      } else {
+        document.getElementById("auth-gate").style.display = "block";
+        document.getElementById("admin-app").style.display = "none";
+      }
+    });
 
     const DEFAULT_MEN = [
       { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467, vs6: null },
@@ -464,6 +584,27 @@
     window.media = JSON.parse(localStorage.getItem("vddi_media") || "null") || { news: [], videos: [] };
     window.upcoming = JSON.parse(localStorage.getItem("vddi_upcoming") || "null") || [];
 
+    onSnapshot(collection(db, "vddi_teams"), (snap) => {
+      if (!snap.empty) {
+        window.data.men = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_men", JSON.stringify(window.data.men));
+      }
+      if (window.renderAdminTeams) window.renderAdminTeams();
+    });
+    onSnapshot(collection(db, "vddi_teams_women"), (snap) => {
+      if (!snap.empty) {
+        window.data.women = snap.docs.map(d => d.data());
+        localStorage.setItem("vddi_teams_women", JSON.stringify(window.data.women));
+      }
+      if (window.renderAdminTeams) window.renderAdminTeams();
+    });
+    onSnapshot(doc(db, "vddi_config", "branding"), (snap) => {
+      if (snap.exists()) {
+        window.branding = snap.data();
+        localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      }
+      if (window.renderAdminLogos) window.renderAdminLogos();
+    });
     onSnapshot(doc(db, "vddi_config", "media"), (snap) => {
       if (snap.exists()) {
         window.media = snap.data();
@@ -478,6 +619,106 @@
       }
       if (window.renderAdminUpcoming) window.renderAdminUpcoming();
     });
+
+    function getColName(div) {
+      if (div === "men") return "vddi_teams";
+      if (div === "women") return "vddi_teams_women";
+      return "vddi_teams_" + div;
+    }
+
+    window.saveTeam = async function(e) {
+      e.preventDefault();
+      const div = document.getElementById("t-division").value;
+      const colName = getColName(div);
+      const vs6Raw = document.getElementById("f-vs6").value.trim();
+      const item = {
+        name: document.getElementById("f-name").value.trim(),
+        flag: document.getElementById("f-flag").value.trim() || "🏐",
+        scoring: +document.getElementById("f-scoring").value,
+        attacking: +document.getElementById("f-attacking").value,
+        blocking: +document.getElementById("f-blocking").value,
+        serving: +document.getElementById("f-serving").value,
+        digging: +document.getElementById("f-digging").value,
+        vs6: vs6Raw === "" ? null : +vs6Raw
+      };
+      const id = item.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      window.data[div] = window.data[div] || [];
+      const list = window.data[div];
+      const idx = list.findIndex(t => t.name.toLowerCase() === item.name.toLowerCase());
+      if (idx >= 0) list[idx] = item; else list.push(item);
+      if (div === "men" || div === "women") {
+        localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(list));
+      }
+      e.target.reset();
+      window.renderAdminTeams();
+      try { await setDoc(doc(db, colName, id), item); } catch (err) { alert("Firestore error: " + err.message); }
+    };
+
+    window.bulkSaveTeams = async function(div, items) {
+      const colName = getColName(div);
+      window.data[div] = items;
+      if (div === "men" || div === "women") {
+        localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(items));
+      }
+      window.renderAdminTeams();
+      for (const t of items) {
+        const id = t.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+        try { await setDoc(doc(db, colName, id), t); } catch (e) {}
+      }
+    };
+
+    window.deleteTeam = async function(name) {
+      if (!confirm(`Delete ${name}?`)) return;
+      const div = document.getElementById("t-division").value;
+      const colName = getColName(div);
+      window.data[div] = (window.data[div] || []).filter(t => t.name !== name);
+      if (div === "men" || div === "women") {
+        localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(window.data[div]));
+      }
+      window.renderAdminTeams();
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      try { await deleteDoc(doc(db, colName, id)); } catch (err) {}
+    };
+
+    window.seedDefaultMen = async function() {
+      await window.bulkSaveTeams("men", [...DEFAULT_MEN]);
+      alert("All 18 Men's teams seeded to Firestore!");
+    };
+
+    window.seedDefaultWomen = async function() {
+      await window.bulkSaveTeams("women", [...DEFAULT_WOMEN]);
+      alert("All 18 Women's teams seeded to Firestore!");
+    };
+
+    window.saveBranding = async function() {
+      window.branding.brandName = document.getElementById("b-name").value.trim() || "VDDI 2026";
+      window.branding.brandLogo = document.getElementById("b-logo").value.trim() || "vddi-logo.png";
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (e) {}
+      alert("Brand identity saved!");
+    };
+
+    window.addLogo = async function(e) {
+      e.preventDefault();
+      window.branding.logos = window.branding.logos || [];
+      window.branding.logos.push({
+        name: document.getElementById("l-name").value.trim(),
+        src: document.getElementById("l-src").value.trim(),
+        placement: document.getElementById("l-place").value,
+        invert: document.getElementById("l-invert").value === "true"
+      });
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      e.target.reset();
+      window.renderAdminLogos();
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
+    };
+
+    window.deleteLogo = async function(idx) {
+      window.branding.logos.splice(idx, 1);
+      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
+      window.renderAdminLogos();
+      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
+    };
 
     window.addNews = async function(e) {
       e.preventDefault();
@@ -546,142 +787,16 @@
       window.renderAdminUpcoming();
       try { await setDoc(doc(db, "vddi_config", "upcoming"), { items: window.upcoming }); } catch (err) {}
     };
-
-
-    onSnapshot(collection(db, "vddi_teams"), (snap) => {
-      if (!snap.empty) {
-        window.data.men = snap.docs.map(d => d.data());
-        localStorage.setItem("vddi_teams_men", JSON.stringify(window.data.men));
-      }
-      window.renderAdminTeams();
-    });
-    onSnapshot(collection(db, "vddi_teams_women"), (snap) => {
-      if (!snap.empty) {
-        window.data.women = snap.docs.map(d => d.data());
-        localStorage.setItem("vddi_teams_women", JSON.stringify(window.data.women));
-      }
-      window.renderAdminTeams();
-    });
-    onSnapshot(doc(db, "vddi_config", "branding"), (snap) => {
-      if (snap.exists()) {
-        window.branding = snap.data();
-        localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
-      }
-      window.renderAdminLogos();
-    });
-
-    window.saveTeam = async function(e) {
-      e.preventDefault();
-      const div = document.getElementById("t-division").value;
-      const colName = div === "women" ? "vddi_teams_women" : "vddi_teams";
-      const vs6Raw = document.getElementById("f-vs6").value.trim();
-      const item = {
-        name: document.getElementById("f-name").value.trim(),
-        flag: document.getElementById("f-flag").value.trim() || "🏐",
-        scoring: +document.getElementById("f-scoring").value,
-        attacking: +document.getElementById("f-attacking").value,
-        blocking: +document.getElementById("f-blocking").value,
-        serving: +document.getElementById("f-serving").value,
-        digging: +document.getElementById("f-digging").value,
-        vs6: vs6Raw === "" ? null : +vs6Raw
-      };
-      const id = item.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      const list = window.data[div];
-      const idx = list.findIndex(t => t.name.toLowerCase() === item.name.toLowerCase());
-      if (idx >= 0) list[idx] = item; else list.push(item);
-      localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(list));
-      e.target.reset();
-      window.renderAdminTeams();
-      try { await setDoc(doc(db, colName, id), item); } catch (err) {}
-    };
-
-    window.deleteTeam = async function(name) {
-      if (!confirm(`Delete ${name}?`)) return;
-      const div = document.getElementById("t-division").value;
-      const colName = div === "women" ? "vddi_teams_women" : "vddi_teams";
-      window.data[div] = window.data[div].filter(t => t.name !== name);
-      localStorage.setItem(div === "women" ? "vddi_teams_women" : "vddi_teams_men", JSON.stringify(window.data[div]));
-      window.renderAdminTeams();
-      const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      try { await deleteDoc(doc(db, colName, id)); } catch (err) {}
-    };
-
-    window.seedDefaultMen = async function() {
-      window.data.men = [...DEFAULT_MEN];
-      localStorage.setItem("vddi_teams_men", JSON.stringify(DEFAULT_MEN));
-      window.renderAdminTeams();
-      for (const t of DEFAULT_MEN) {
-        const id = t.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-        try { await setDoc(doc(db, "vddi_teams", id), t); } catch (e) {}
-      }
-      alert("All 18 Men's teams seeded to Firestore!");
-    };
-
-    
-    window.seedDefaultWomen = async function() {
-      window.data.women = [...DEFAULT_WOMEN];
-      localStorage.setItem("vddi_teams_women", JSON.stringify(DEFAULT_WOMEN));
-      window.renderAdminTeams();
-      for (const t of DEFAULT_WOMEN) {
-        const id = t.name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-        try { await setDoc(doc(db, "vddi_teams_women", id), t); } catch (e) {}
-      }
-      alert("All 18 Women's teams seeded to Firestore!");
-    };
-
-    window.saveBranding = async function() {
-      window.branding.brandName = document.getElementById("b-name").value.trim() || "VDDI 2026";
-      window.branding.brandLogo = document.getElementById("b-logo").value.trim() || "vddi-logo.png";
-      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
-      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (e) {}
-      alert("Brand identity saved!");
-    };
-
-    window.addLogo = async function(e) {
-      e.preventDefault();
-      window.branding.logos = window.branding.logos || [];
-      window.branding.logos.push({
-        name: document.getElementById("l-name").value.trim(),
-        src: document.getElementById("l-src").value.trim(),
-        placement: document.getElementById("l-place").value,
-        invert: document.getElementById("l-invert").value === "true"
-      });
-      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
-      e.target.reset();
-      window.renderAdminLogos();
-      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
-    };
-
-    window.deleteLogo = async function(idx) {
-      window.branding.logos.splice(idx, 1);
-      localStorage.setItem("vddi_branding", JSON.stringify(window.branding));
-      window.renderAdminLogos();
-      try { await setDoc(doc(db, "vddi_config", "branding"), window.branding); } catch (err) {}
-    };
   </script>
 
   <script>
-    function unlockAdmin() {
-      const val = document.getElementById("pin-input").value.trim();
-      if (val === "2026") {
-        document.getElementById("pin-gate").style.display = "none";
-        document.getElementById("admin-app").style.display = "block";
-        window.renderAdminTeams();
-        window.renderAdminLogos();
-        window.renderAdminMedia();
-        window.renderAdminUpcoming();
-      } else {
-        document.getElementById("pin-err").textContent = "Invalid PIN (default: 2026)";
-      }
-    }
-
     function openTab(id, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + id).classList.add("active");
       if (id === "schema") {
-        document.getElementById("schema-box").textContent = JSON.stringify({ data: window.data, branding: window.branding }, null, 2);
+        document.getElementById("schema-box").textContent = JSON.stringify({ data: window.data, branding: window.branding, media: window.media, upcoming: window.upcoming }, null, 2);
       }
     }
 
@@ -702,13 +817,13 @@
 
     window.renderAdminTeams = function() {
       const div = document.getElementById("t-division").value;
+      const sel = document.getElementById("t-division");
+      const label = sel.options[sel.selectedIndex]?.text || div;
       const list = window.data[div] || [];
-      document.getElementById("admin-table-title").textContent = div === "women"
-        ? `Women's Teams (${list.length})`
-        : `Men's Teams (${list.length})`;
+      document.getElementById("admin-table-title").textContent = `${label} (${list.length} teams)`;
       document.getElementById("admin-teams-body").innerHTML = list.length ? list.map(t => `
         <tr>
-          <td><strong>${t.flag} ${t.name}</strong></td>
+          <td><strong>${t.flag || '🏐'} ${t.name}</strong></td>
           <td>${t.scoring}</td>
           <td>${t.attacking}</td>
           <td>${t.blocking}</td>
@@ -720,7 +835,7 @@
             <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteTeam('${t.name.replace(/'/g, "\\'")}')">Del</button>
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No teams yet in this division. Add one above!</td></tr>`;
+      `).join("") : `<tr><td colspan="8" style="color:var(--muted); text-align:center;">No teams yet in this division. Add one above or import Excel/CSV!</td></tr>`;
     };
 
     window.renderAdminLogos = function() {
@@ -770,6 +885,146 @@
           <td><button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.72rem;" onclick="deleteUpcoming(${i})">Remove</button></td>
         </tr>
       `).join("") || `<tr><td colspan="5" style="color:var(--muted); text-align:center;">No upcoming matches yet.</td></tr>`;
+    };
+
+    /* ================= IMPORT / EXPORT HELPERS ================= */
+    function getExportRows() {
+      const div = document.getElementById("t-division").value;
+      const list = window.data[div] || [];
+      return list.map(t => ({
+        Country: t.name,
+        Flag: t.flag || "🏐",
+        "VS1 Scoring": t.scoring,
+        "VS2 Attacking": t.attacking,
+        "VS3 Blocking": t.blocking,
+        "VS4 Serving": t.serving,
+        "VS5 Digging": t.digging,
+        "VS6 Live": t.vs6 ?? ""
+      }));
+    }
+
+    function pickField(row, keys, fallback = 0) {
+      const lowerMap = {};
+      Object.keys(row).forEach(k => lowerMap[k.toLowerCase().trim()] = row[k]);
+      for (const k of keys) {
+        if (lowerMap[k] !== undefined && lowerMap[k] !== "") return lowerMap[k];
+      }
+      return fallback;
+    }
+
+    window.handleImportFile = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          if (!rows.length) {
+            alert("File is empty or could not be parsed.");
+            return;
+          }
+          const parsed = rows.map(r => {
+            const name = String(pickField(r, ["country", "team", "name", "team name", "negara"], "")).trim();
+            if (!name) return null;
+            const vs6Raw = pickField(r, ["vs6", "vs6 live", "live", "live views", "streaming"], "");
+            return {
+              name,
+              flag: String(pickField(r, ["flag", "emoji"], "🏐")).trim() || "🏐",
+              scoring: Number(pickField(r, ["vs1 scoring", "scoring", "vs1", "points", "total points"], 0)) || 0,
+              attacking: Number(pickField(r, ["vs2 attacking", "attacking", "vs2", "attack", "spikes"], 0)) || 0,
+              blocking: Number(pickField(r, ["vs3 blocking", "blocking", "vs3", "blocks"], 0)) || 0,
+              serving: Number(pickField(r, ["vs4 serving", "serving", "vs4", "aces", "serve"], 0)) || 0,
+              digging: Number(pickField(r, ["vs5 digging", "digging", "vs5", "digs"], 0)) || 0,
+              vs6: (vs6Raw === "" || vs6Raw === null) ? null : Number(vs6Raw)
+            };
+          }).filter(Boolean);
+
+          if (!parsed.length) {
+            alert("No valid team rows found. Check column names (Country, VS1 Scoring, VS2 Attacking, etc.).");
+            return;
+          }
+          const div = document.getElementById("t-division").value;
+          await window.bulkSaveTeams(div, parsed);
+          alert(`Imported ${parsed.length} teams into "${div}" and synced to Firestore!`);
+        } catch (err) {
+          alert("Failed to import file: " + err.message);
+        }
+        event.target.value = "";
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    window.downloadTemplateExcel = function() {
+      const sample = [
+        { Country: "Poland", Flag: "🇵🇱", "VS1 Scoring": 1036, "VS2 Attacking": 778, "VS3 Blocking": 162, "VS4 Serving": 96, "VS5 Digging": 467, "VS6 Live": "" },
+        { Country: "Japan", Flag: "🇯🇵", "VS1 Scoring": 1052, "VS2 Attacking": 891, "VS3 Blocking": 98, "VS4 Serving": 63, "VS5 Digging": 547, "VS6 Live": "" }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "VDDI_Template");
+      XLSX.writeFile(wb, "vddi-import-template.xlsx");
+    };
+
+    window.exportToExcel = function() {
+      const div = document.getElementById("t-division").value;
+      const rows = getExportRows();
+      if (!rows.length) return alert("No teams to export.");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, div.slice(0, 31));
+      XLSX.writeFile(wb, `vddi-${div}-2026.xlsx`);
+    };
+
+    window.exportToCSV = function() {
+      const div = document.getElementById("t-division").value;
+      const rows = getExportRows();
+      if (!rows.length) return alert("No teams to export.");
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vddi-${div}-2026.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.exportToPDF = function() {
+      const div = document.getElementById("t-division").value;
+      const list = window.data[div] || [];
+      if (!list.length) return alert("No teams to export.");
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape" });
+      doc.setFontSize(14);
+      doc.text(`VDDI 2026 — ${div.toUpperCase()} Team Statistics`, 14, 15);
+      doc.setFontSize(9);
+      doc.setTextColor(100);
+      doc.text(`Generated from VDDI Curator Console • ${new Date().toLocaleDateString()}`, 14, 21);
+
+      const body = list.map((t, i) => [
+        i + 1,
+        t.name,
+        t.scoring,
+        t.attacking,
+        t.blocking,
+        t.serving,
+        t.digging,
+        t.vs6 ?? "Pending"
+      ]);
+
+      doc.autoTable({
+        startY: 26,
+        head: [["#", "Country", "VS1 Scoring", "VS2 Attacking", "VS3 Blocking", "VS4 Serving", "VS5 Digging", "VS6 Live"]],
+        body,
+        theme: "striped",
+        headStyles: { fillColor: [37, 99, 235] }
+      });
+
+      doc.save(`vddi-${div}-2026.pdf`);
     };
   </script>
 </body>
