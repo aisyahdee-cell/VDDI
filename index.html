@@ -796,7 +796,7 @@
         </div>
         <div class="pill-group">
           <span class="pill-label">Presets:</span>
-          <button class="chip-btn preset active" onclick="applyPreset(25,20,20,15,20,0,this)">Balanced</button>
+          <button class="chip-btn preset active" onclick="applyPreset(18,18,18,18,18,10,this)">90/10 (Default)</button>
           <button class="chip-btn preset" onclick="applyPreset(35,35,10,10,10,0,this)">Offense</button>
           <button class="chip-btn preset" onclick="applyPreset(10,10,35,10,35,0,this)">Defense</button>
           <button class="chip-btn preset" onclick="applyPreset(15,15,15,40,15,0,this)">Serve</button>
@@ -810,31 +810,31 @@
           <div class="card">
             <h3 style="margin-bottom:0.75rem;">Live Indicator Weights</h3>
             <div class="slider-item">
-              <div class="slider-head"><span>VS1: Scoring Power</span><span id="w-vs1-lbl">25%</span></div>
-              <input type="range" id="w-vs1" min="0" max="50" value="25" oninput="clearPreset(); recalc()" />
+              <div class="slider-head"><span>VS1: Scoring Power</span><span id="w-vs1-lbl">18%</span></div>
+              <input type="range" id="w-vs1" min="0" max="50" value="18" oninput="clearPreset(); recalc()" />
             </div>
             <div class="slider-item">
-              <div class="slider-head"><span>VS2: Attacking Dominance</span><span id="w-vs2-lbl">20%</span></div>
-              <input type="range" id="w-vs2" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+              <div class="slider-head"><span>VS2: Attacking Dominance</span><span id="w-vs2-lbl">18%</span></div>
+              <input type="range" id="w-vs2" min="0" max="50" value="18" oninput="clearPreset(); recalc()" />
             </div>
             <div class="slider-item">
-              <div class="slider-head"><span>VS3: Net Defense (Blocking)</span><span id="w-vs3-lbl">20%</span></div>
-              <input type="range" id="w-vs3" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+              <div class="slider-head"><span>VS3: Net Defense (Blocking)</span><span id="w-vs3-lbl">18%</span></div>
+              <input type="range" id="w-vs3" min="0" max="50" value="18" oninput="clearPreset(); recalc()" />
             </div>
             <div class="slider-item">
-              <div class="slider-head"><span>VS4: Service Pressure (Aces)</span><span id="w-vs4-lbl">15%</span></div>
-              <input type="range" id="w-vs4" min="0" max="50" value="15" oninput="clearPreset(); recalc()" />
+              <div class="slider-head"><span>VS4: Service Pressure (Aces)</span><span id="w-vs4-lbl">18%</span></div>
+              <input type="range" id="w-vs4" min="0" max="50" value="18" oninput="clearPreset(); recalc()" />
             </div>
             <div class="slider-item">
-              <div class="slider-head"><span>VS5: Floor Defense (Digging)</span><span id="w-vs5-lbl">20%</span></div>
-              <input type="range" id="w-vs5" min="0" max="50" value="20" oninput="clearPreset(); recalc()" />
+              <div class="slider-head"><span>VS5: Floor Defense (Digging)</span><span id="w-vs5-lbl">18%</span></div>
+              <input type="range" id="w-vs5" min="0" max="50" value="18" oninput="clearPreset(); recalc()" />
             </div>
             <div class="slider-item">
               <div class="slider-head">
                 <span>VS6: Live Streaming Impact <span class="status-pill" id="vs6-badge">Pending Official Release</span></span>
-                <span id="w-vs6-lbl">0%</span>
+                <span id="w-vs6-lbl">10%</span>
               </div>
-              <input type="range" id="w-vs6" min="0" max="50" value="0" disabled oninput="clearPreset(); recalc()" />
+              <input type="range" id="w-vs6" min="0" max="50" value="10" disabled oninput="clearPreset(); recalc()" />
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.65rem;">
               <span id="weight-sum" style="font-size:0.8rem; color:#6ee7b7; font-weight:700;">Total Weight: 100%</span>
@@ -1031,6 +1031,16 @@
   </script>
 
   <script>
+    // Skema Baru: 90% Teknis (18% × 5) + 10% Digital (VS6)
+    const DEFAULT_WEIGHTS = {
+      scoring: 18,    // VS1
+      attacking: 18,  // VS2
+      blocking: 18,   // VS3
+      serving: 18,    // VS4
+      digging: 18,    // VS5
+      vs6: 10         // VS6 (Digital Impact)
+    };
+
     const DEFAULT_MEN = [
       { name: "Poland", flag: "🇵🇱", scoring: 1036, attacking: 778, blocking: 162, serving: 96, digging: 467, vs6: null },
       { name: "Slovenia", flag: "🇸🇮", scoring: 1005, attacking: 785, blocking: 139, serving: 81, digging: 456, vs6: null },
@@ -1400,7 +1410,15 @@
       document.querySelectorAll(".chip-btn.preset").forEach(b => b.classList.remove("active"));
     }
     function resetWeights() {
-      applyPreset(25, 20, 20, 15, 20, 0, document.querySelector(".chip-btn.preset"));
+      applyPreset(
+        DEFAULT_WEIGHTS.scoring,
+        DEFAULT_WEIGHTS.attacking,
+        DEFAULT_WEIGHTS.blocking,
+        DEFAULT_WEIGHTS.serving,
+        DEFAULT_WEIGHTS.digging,
+        DEFAULT_WEIGHTS.vs6,
+        document.querySelector(".chip-btn.preset")
+      );
     }
 
     function formatScaled(norm100, rawVal) {
